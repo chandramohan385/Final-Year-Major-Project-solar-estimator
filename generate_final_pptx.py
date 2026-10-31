@@ -14,11 +14,14 @@ logo_path = os.path.abspath(r'c:\Users\A chandra mohan\OneDrive\Desktop\Final Ye
 
 FONT_NAME = "Times New Roman"
 
-NAVY = RGBColor(22, 46, 107)           # #162E6B (VJIT Official Navy)
-ORANGE = RGBColor(230, 126, 34)        # #E67E22 (Accent Orange)
-DARK_TEXT = RGBColor(31, 41, 55)       # #1F2937 (Deep Slate Body)
+# Color Palette as requested by user:
+# Titles & text: BLACK (not blue)
+BLACK = RGBColor(0, 0, 0)
+DARK_TEXT = RGBColor(0, 0, 0)
+ORANGE = RGBColor(230, 126, 34)        # #E67E22 (Accent Orange Bar)
 BORDER_GRAY = RGBColor(203, 213, 225)  # #CBD5E1 (Subtle Outer Border)
-AMBER_DEPT = RGBColor(180, 83, 9)      # #B45309 (Department Footer)
+BOX_CYAN = RGBColor(2, 132, 199)       # #0284C7 (Footer Box Border Outline)
+AMBER_DEPT = RGBColor(180, 83, 9)      # #B45309 (Department Text in Footer Box)
 SLATE_MUTED = RGBColor(100, 116, 139)  # #64748B (Slide Number)
 
 prs = Presentation()
@@ -30,7 +33,7 @@ for idx, s in enumerate(slides_data):
     slide = prs.slides.add_slide(blank_layout)
     page_num = idx + 1
     
-    # 1. Outer Border Frame (checks borders and keeps all content within bounds)
+    # 1. Outer Border Frame
     border_rect = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(0.35), Inches(0.25), Inches(12.633), Inches(7.0)
     )
@@ -40,34 +43,9 @@ for idx, s in enumerate(slides_data):
     
     # 2. VJIT Flame Logo
     if os.path.exists(logo_path):
-        slide.shapes.add_picture(logo_path, Inches(0.65), Inches(0.35), Inches(0.85), Inches(0.85))
+        slide.shapes.add_picture(logo_path, Inches(0.65), Inches(0.32), Inches(0.85), Inches(0.85))
     
-    # 3. Top Header: VIDYA JYOTHI INSTITUTE OF TECHNOLOGY (Autonomous)
-    header_box = slide.shapes.add_textbox(Inches(1.6), Inches(0.32), Inches(10.133), Inches(0.85))
-    tf = header_box.text_frame
-    tf.word_wrap = True
-    tf.margin_left = Inches(0)
-    tf.margin_right = Inches(0)
-    tf.margin_top = Inches(0)
-    tf.margin_bottom = Inches(0)
-    
-    p1 = tf.paragraphs[0]
-    p1.text = "VIDYA JYOTHI INSTITUTE OF TECHNOLOGY"
-    p1.font.name = FONT_NAME
-    p1.font.size = Pt(22)
-    p1.font.bold = True
-    p1.font.color.rgb = NAVY
-    p1.alignment = PP_ALIGN.CENTER
-    
-    p2 = tf.add_paragraph()
-    p2.text = "(Autonomous)"
-    p2.font.name = FONT_NAME
-    p2.font.size = Pt(17)
-    p2.font.bold = True
-    p2.font.color.rgb = NAVY
-    p2.alignment = PP_ALIGN.CENTER
-    
-    # 4. Orange Horizontal Divider Line
+    # 3. Orange Horizontal Divider Line
     orange_line = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(1.22), Inches(12.033), Inches(0.04)
     )
@@ -75,22 +53,79 @@ for idx, s in enumerate(slides_data):
     orange_line.fill.fore_color.rgb = ORANGE
     orange_line.line.color.rgb = ORANGE
     
-    # 5. Bottom Footer: Department of Artificial Intelligence
-    dept_box = slide.shapes.add_textbox(Inches(4.666), Inches(6.82), Inches(4.0), Inches(0.35))
-    dtf = dept_box.text_frame
-    dtf.margin_top = Inches(0)
-    dtf.margin_bottom = Inches(0)
-    dp = dtf.paragraphs[0]
-    dp.text = "Department of Artificial Intelligence"
-    dp.font.name = FONT_NAME
-    dp.font.size = Pt(13)
-    dp.font.bold = True
-    dp.font.color.rgb = AMBER_DEPT
-    dp.alignment = PP_ALIGN.CENTER
+    # 4. Top Header Area (Above the orange line)
+    # User rule: First slide and last slide keep "VIDYA JYOTHI INSTITUTE OF TECHNOLOGY (Autonomous)" in BLACK.
+    # Slides 2 to 28 have the slide's page title in this place, also in BLACK!
+    if page_num == 1 or page_num == 29:
+        header_box = slide.shapes.add_textbox(Inches(1.6), Inches(0.32), Inches(10.133), Inches(0.85))
+        tf = header_box.text_frame
+        tf.word_wrap = True
+        tf.margin_left = Inches(0)
+        tf.margin_right = Inches(0)
+        tf.margin_top = Inches(0)
+        tf.margin_bottom = Inches(0)
+        
+        p1 = tf.paragraphs[0]
+        p1.text = "VIDYA JYOTHI INSTITUTE OF TECHNOLOGY"
+        p1.font.name = FONT_NAME
+        p1.font.size = Pt(22)
+        p1.font.bold = True
+        p1.font.color.rgb = BLACK
+        p1.alignment = PP_ALIGN.CENTER
+        
+        p2 = tf.add_paragraph()
+        p2.text = "(Autonomous)"
+        p2.font.name = FONT_NAME
+        p2.font.size = Pt(17)
+        p2.font.bold = True
+        p2.font.color.rgb = BLACK
+        p2.alignment = PP_ALIGN.CENTER
+    else:
+        # Content Slides (2 to 28): Page Title in the top header place
+        header_box = slide.shapes.add_textbox(Inches(1.6), Inches(0.38), Inches(10.133), Inches(0.76))
+        tf = header_box.text_frame
+        tf.word_wrap = True
+        tf.margin_left = Inches(0)
+        tf.margin_right = Inches(0)
+        tf.margin_top = Inches(0)
+        tf.margin_bottom = Inches(0)
+        
+        tp = tf.paragraphs[0]
+        tp.text = s["title"]
+        tp.font.name = FONT_NAME
+        # Use 24pt for long titles to ensure single line, 26pt for standard titles
+        title_size = Pt(24) if len(s["title"]) > 40 else Pt(26)
+        tp.font.size = title_size
+        tp.font.bold = True
+        tp.font.color.rgb = BLACK
+        tp.alignment = PP_ALIGN.CENTER
+
+    # 5. Bottom Footer Box: Styled outlined rectangular box matching demo format
+    footer_box = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(4.3), Inches(6.75), Inches(4.733), Inches(0.40)
+    )
+    footer_box.fill.background()
+    footer_box.line.color.rgb = BOX_CYAN
+    footer_box.line.width = Pt(1.2)
+    
+    ftf = footer_box.text_frame
+    ftf.word_wrap = False
+    ftf.margin_left = Inches(0.1)
+    ftf.margin_right = Inches(0.1)
+    ftf.margin_top = Inches(0.04)
+    ftf.margin_bottom = Inches(0.04)
+    
+    fp = ftf.paragraphs[0]
+    fp.text = "Department of Artificial Intelligence"
+    fp.font.name = FONT_NAME
+    fp.font.size = Pt(14)
+    fp.font.bold = True
+    fp.font.color.rgb = AMBER_DEPT
+    fp.alignment = PP_ALIGN.CENTER
     
     # 6. Bottom Page Number (except Slide 1)
     if page_num > 1:
-        num_box = slide.shapes.add_textbox(Inches(11.3), Inches(6.82), Inches(1.3), Inches(0.35))
+        num_box = slide.shapes.add_textbox(Inches(11.3), Inches(6.78), Inches(1.3), Inches(0.35))
         ntf = num_box.text_frame
         ntf.margin_top = Inches(0)
         ntf.margin_bottom = Inches(0)
@@ -103,10 +138,10 @@ for idx, s in enumerate(slides_data):
         np.alignment = PP_ALIGN.RIGHT
     
     # =========================================================
-    # Content by Slide Type
+    # Slide Content (Starts below the orange line at Y=1.50)
     # =========================================================
     if s["type"] == "title":
-        # Project Title
+        # Project Title (Centered)
         tbox = slide.shapes.add_textbox(Inches(1.0), Inches(1.85), Inches(11.333), Inches(1.8))
         ttf = tbox.text_frame
         ttf.word_wrap = True
@@ -115,11 +150,11 @@ for idx, s in enumerate(slides_data):
         tp.font.name = FONT_NAME
         tp.font.size = Pt(28)
         tp.font.bold = True
-        tp.font.color.rgb = NAVY
+        tp.font.color.rgb = BLACK
         tp.alignment = PP_ALIGN.CENTER
         
-        # Guide Details (Left) - Exactly 20pt Times New Roman
-        lbox = slide.shapes.add_textbox(Inches(1.2), Inches(4.2), Inches(5.2), Inches(2.2))
+        # Guide Details (Left) - Exactly 20pt Times New Roman, BLACK
+        lbox = slide.shapes.add_textbox(Inches(1.0), Inches(4.2), Inches(5.4), Inches(2.2))
         ltf = lbox.text_frame
         ltf.word_wrap = True
         
@@ -128,24 +163,24 @@ for idx, s in enumerate(slides_data):
         lp1.font.name = FONT_NAME
         lp1.font.bold = True
         lp1.font.size = Pt(20)
-        lp1.font.color.rgb = NAVY
+        lp1.font.color.rgb = BLACK
         lp1.space_after = Pt(8)
         
         lp2 = ltf.add_paragraph()
         lp2.text = f"Guide Name : {s['guide']}"
         lp2.font.name = FONT_NAME
         lp2.font.size = Pt(20)
-        lp2.font.color.rgb = DARK_TEXT
+        lp2.font.color.rgb = BLACK
         lp2.space_after = Pt(6)
         
         lp3 = ltf.add_paragraph()
         lp3.text = f"Designation : {s['designation']}"
         lp3.font.name = FONT_NAME
         lp3.font.size = Pt(20)
-        lp3.font.color.rgb = DARK_TEXT
+        lp3.font.color.rgb = BLACK
         
-        # Student Team Details (Right) - Exactly 20pt Times New Roman
-        rbox = slide.shapes.add_textbox(Inches(6.8), Inches(4.2), Inches(5.7), Inches(2.2))
+        # Student Team Details (Right) - Exactly 20pt Times New Roman, BLACK
+        rbox = slide.shapes.add_textbox(Inches(6.6), Inches(4.2), Inches(6.1), Inches(2.2))
         rtf = rbox.text_frame
         rtf.word_wrap = True
         
@@ -154,48 +189,35 @@ for idx, s in enumerate(slides_data):
         rp1.font.name = FONT_NAME
         rp1.font.bold = True
         rp1.font.size = Pt(20)
-        rp1.font.color.rgb = NAVY
+        rp1.font.color.rgb = BLACK
         rp1.space_after = Pt(8)
         
         rp2 = rtf.add_paragraph()
         rp2.text = f"Team No : {s['team_no']}"
         rp2.font.name = FONT_NAME
         rp2.font.size = Pt(20)
-        rp2.font.color.rgb = DARK_TEXT
+        rp2.font.color.rgb = BLACK
         rp2.space_after = Pt(6)
         
         rp3 = rtf.add_paragraph()
         rp3.text = f"Name : {s['members'][0]}"
         rp3.font.name = FONT_NAME
         rp3.font.size = Pt(20)
-        rp3.font.color.rgb = DARK_TEXT
+        rp3.font.color.rgb = BLACK
         rp3.space_after = Pt(6)
         
         rp4 = rtf.add_paragraph()
         rp4.text = f"Name : {s['members'][1]}"
         rp4.font.name = FONT_NAME
         rp4.font.size = Pt(20)
-        rp4.font.color.rgb = DARK_TEXT
+        rp4.font.color.rgb = BLACK
         
     elif s["type"] == "bullets":
-        # Slide Title
-        tbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.32), Inches(11.733), Inches(0.55))
-        ttf = tbox.text_frame
-        ttf.margin_top = Inches(0)
-        ttf.margin_bottom = Inches(0)
-        tp = ttf.paragraphs[0]
-        tp.text = s["title"]
-        tp.font.name = FONT_NAME
-        tp.font.size = Pt(25)
-        tp.font.bold = True
-        tp.font.color.rgb = NAVY
-        tp.alignment = PP_ALIGN.CENTER
-        
-        # Bullets Container
+        # Bullets Container starting right below the orange line at Y=1.50
         bullets = s.get("bullets", [])
         num_bullets = len(bullets)
         
-        cbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.92), Inches(11.733), Inches(4.75))
+        cbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.50), Inches(11.733), Inches(5.10))
         ctf = cbox.text_frame
         ctf.word_wrap = True
         ctf.margin_left = Inches(0.05)
@@ -203,42 +225,30 @@ for idx, s in enumerate(slides_data):
         ctf.margin_top = Inches(0)
         ctf.margin_bottom = Inches(0)
         
-        spacing = Pt(2) if num_bullets >= 6 else Pt(5)
+        spacing = Pt(3) if num_bullets >= 6 else Pt(6)
         
         for b_idx, (btitle, bdesc) in enumerate(bullets):
             p = ctf.paragraphs[0] if b_idx == 0 else ctf.add_paragraph()
             p.space_after = spacing
-            p.line_spacing = 1.02
+            p.line_spacing = 1.05
             
             run1 = p.add_run()
             run1.text = f"●  {btitle} "
             run1.font.name = FONT_NAME
             run1.font.bold = True
             run1.font.size = Pt(20)
-            run1.font.color.rgb = DARK_TEXT
+            run1.font.color.rgb = BLACK
             
             run2 = p.add_run()
             run2.text = bdesc
             run2.font.name = FONT_NAME
             run2.font.bold = False
             run2.font.size = Pt(20)
-            run2.font.color.rgb = DARK_TEXT
+            run2.font.color.rgb = BLACK
             
     elif s["type"] == "abstract":
-        # Slide Title
-        tbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.32), Inches(11.733), Inches(0.55))
-        ttf = tbox.text_frame
-        ttf.margin_top = Inches(0)
-        ttf.margin_bottom = Inches(0)
-        tp = ttf.paragraphs[0]
-        tp.text = s["title"]
-        tp.font.name = FONT_NAME
-        tp.font.size = Pt(25)
-        tp.font.bold = True
-        tp.font.color.rgb = NAVY
-        tp.alignment = PP_ALIGN.CENTER
-        
-        abox = slide.shapes.add_textbox(Inches(0.8), Inches(2.05), Inches(11.733), Inches(4.65))
+        # Abstract Container starting right below orange line at Y=1.55
+        abox = slide.shapes.add_textbox(Inches(0.8), Inches(1.55), Inches(11.733), Inches(5.05))
         atf = abox.text_frame
         atf.word_wrap = True
         atf.margin_left = Inches(0.05)
@@ -250,32 +260,20 @@ for idx, s in enumerate(slides_data):
         ap1.text = s["text1"]
         ap1.font.name = FONT_NAME
         ap1.font.size = Pt(20)
-        ap1.font.color.rgb = DARK_TEXT
-        ap1.space_after = Pt(12)
+        ap1.font.color.rgb = BLACK
+        ap1.space_after = Pt(14)
         ap1.line_spacing = 1.08
         
         ap2 = atf.add_paragraph()
         ap2.text = s["text2"]
         ap2.font.name = FONT_NAME
         ap2.font.size = Pt(20)
-        ap2.font.color.rgb = DARK_TEXT
+        ap2.font.color.rgb = BLACK
         ap2.line_spacing = 1.08
         
     elif s["type"] == "base_paper":
-        # Slide Title
-        tbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.32), Inches(11.733), Inches(0.55))
-        ttf = tbox.text_frame
-        ttf.margin_top = Inches(0)
-        ttf.margin_bottom = Inches(0)
-        tp = ttf.paragraphs[0]
-        tp.text = s["title"]
-        tp.font.name = FONT_NAME
-        tp.font.size = Pt(25)
-        tp.font.bold = True
-        tp.font.color.rgb = NAVY
-        tp.alignment = PP_ALIGN.CENTER
-        
-        bbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.95), Inches(11.733), Inches(4.75))
+        # Base Paper Card starting at Y=1.50
+        bbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.50), Inches(11.733), Inches(5.10))
         btf = bbox.text_frame
         btf.word_wrap = True
         btf.margin_left = Inches(0.05)
@@ -288,49 +286,37 @@ for idx, s in enumerate(slides_data):
         bp1.font.name = FONT_NAME
         bp1.font.bold = True
         bp1.font.size = Pt(20)
-        bp1.font.color.rgb = NAVY
-        bp1.space_after = Pt(6)
+        bp1.font.color.rgb = BLACK
+        bp1.space_after = Pt(8)
         
         bp2 = btf.add_paragraph()
         bp2.text = f"❑  Authors: {s['authors']}"
         bp2.font.name = FONT_NAME
         bp2.font.bold = True
         bp2.font.size = Pt(20)
-        bp2.font.color.rgb = DARK_TEXT
-        bp2.space_after = Pt(6)
+        bp2.font.color.rgb = BLACK
+        bp2.space_after = Pt(8)
         
         bp3 = btf.add_paragraph()
         bp3.text = f"❑  Published by & Year: {s['published']}"
         bp3.font.name = FONT_NAME
         bp3.font.bold = True
         bp3.font.size = Pt(20)
-        bp3.font.color.rgb = DARK_TEXT
-        bp3.space_after = Pt(8)
+        bp3.font.color.rgb = BLACK
+        bp3.space_after = Pt(10)
         
         bp4 = btf.add_paragraph()
         bp4.text = f"❑  {s['desc']}"
         bp4.font.name = FONT_NAME
         bp4.font.size = Pt(20)
-        bp4.font.color.rgb = DARK_TEXT
-        bp4.line_spacing = 1.05
+        bp4.font.color.rgb = BLACK
+        bp4.line_spacing = 1.06
         
     elif s["type"] == "table":
-        # Slide Title
-        tbox = slide.shapes.add_textbox(Inches(0.8), Inches(1.32), Inches(11.733), Inches(0.55))
-        ttf = tbox.text_frame
-        ttf.margin_top = Inches(0)
-        ttf.margin_bottom = Inches(0)
-        tp = ttf.paragraphs[0]
-        tp.text = s["title"]
-        tp.font.name = FONT_NAME
-        tp.font.size = Pt(24)
-        tp.font.bold = True
-        tp.font.color.rgb = NAVY
-        tp.alignment = PP_ALIGN.CENTER
-        
+        # Table starts at Y=1.48
         rows_cnt = len(s["rows"]) + 1
         cols_cnt = 9
-        table_shape = slide.shapes.add_table(rows_cnt, cols_cnt, Inches(0.5), Inches(1.95), Inches(12.333), Inches(4.7))
+        table_shape = slide.shapes.add_table(rows_cnt, cols_cnt, Inches(0.5), Inches(1.48), Inches(12.333), Inches(5.05))
         tbl = table_shape.table
         
         col_widths = [Inches(0.6), Inches(2.4), Inches(1.3), Inches(2.0), Inches(1.7), Inches(1.7), Inches(1.3), Inches(0.6), Inches(0.733)]
@@ -345,7 +331,7 @@ for idx, s in enumerate(slides_data):
             p.font.name = FONT_NAME
             p.font.bold = True
             p.font.size = Pt(11)
-            p.font.color.rgb = NAVY
+            p.font.color.rgb = BLACK
             p.alignment = PP_ALIGN.CENTER
             
         for r_i, rdata in enumerate(s["rows"]):
@@ -365,7 +351,7 @@ for idx, s in enumerate(slides_data):
                 for p in cell.text_frame.paragraphs:
                     p.font.name = FONT_NAME
                     p.font.size = Pt(10)
-                    p.font.color.rgb = DARK_TEXT
+                    p.font.color.rgb = BLACK
                     
     elif s["type"] == "thank_you":
         ty_box = slide.shapes.add_textbox(Inches(2.0), Inches(3.0), Inches(9.333), Inches(1.8))
@@ -375,7 +361,7 @@ for idx, s in enumerate(slides_data):
         typ.font.name = FONT_NAME
         typ.font.size = Pt(56)
         typ.font.bold = True
-        typ.font.color.rgb = NAVY
+        typ.font.color.rgb = BLACK
         typ.alignment = PP_ALIGN.CENTER
 
 # Universal enforcement of Times New Roman and explicit font size inheritance across every paragraph and run
@@ -403,9 +389,10 @@ out_local = os.path.abspath(r'c:\Users\A chandra mohan\OneDrive\Desktop\Final Ye
 prs.save(out_local)
 print(f"Saved local: {out_local}")
 
-# 2. Save also as the primary pptx file in solar-estimator and frontend/public
+# 2. Save in frontend/public folder
 frontend_public = os.path.abspath(r'c:\Users\A chandra mohan\OneDrive\Desktop\Final Year Major Project\solar-estimator\frontend\public\Literature_Survey_Solar_Rooftop_TimesNewRoman.pptx')
 prs.save(frontend_public)
+print(f"Saved public: {frontend_public}")
 
 # 3. Save directly to Downloads folder
 out_downloads = r'C:\Users\A chandra mohan\Downloads\Literature_Survey_Solar_Rooftop_TimesNewRoman.pptx'

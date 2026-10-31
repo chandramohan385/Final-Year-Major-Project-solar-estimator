@@ -179,7 +179,7 @@ optimized_slides = [
     # SLIDE 11: BASE PAPER 1
     {
         "type": "base_paper",
-        "title": "Literature Survey - Base paper",
+        "title": "Literature Survey: Base Paper 1",
         "paper_num": "1",
         "paper_title": "Deep Learning for Rooftop Solar Potential Estimation Using High-Resolution Satellite Imagery",
         "authors": "J. Zhang, S. Wang, and X. Li",
@@ -189,7 +189,7 @@ optimized_slides = [
     # SLIDE 12: BASE PAPER 2
     {
         "type": "base_paper",
-        "title": "Literature Survey - Base paper",
+        "title": "Literature Survey: Base Paper 2",
         "paper_num": "2",
         "paper_title": "Automated Large-Scale Assessment of Urban Rooftop Solar Photovoltaic Potential Using Aerial Orthophotos",
         "authors": "D. Assouline, N. Mohajeri, and J.-L. Scartezzini",
@@ -199,7 +199,7 @@ optimized_slides = [
     # SLIDE 13: BASE PAPER 3
     {
         "type": "base_paper",
-        "title": "Literature Survey - Base paper",
+        "title": "Literature Survey: Base Paper 3",
         "paper_num": "3",
         "paper_title": "Techno-Economic and Decarbonization Modeling of Decentralized Rooftop PV in Developing Nations",
         "authors": "A. Sharma and R. Banerjee",
@@ -209,7 +209,7 @@ optimized_slides = [
     # SLIDE 14: BASE PAPER 4
     {
         "type": "base_paper",
-        "title": "Literature Survey - Base paper",
+        "title": "Literature Survey: Base Paper 4",
         "paper_num": "4",
         "paper_title": "Evaluating Machine Learning Models for Rooftop Detection from Multi-Resolution Satellite Data",
         "authors": "L. Chen and R. Miller",
@@ -219,7 +219,7 @@ optimized_slides = [
     # SLIDE 15: BASE PAPER 5
     {
         "type": "base_paper",
-        "title": "Literature Survey - Base paper",
+        "title": "Literature Survey: Base Paper 5",
         "paper_num": "5",
         "paper_title": "Mask R-CNN for Rooftop Solar Panel Suitability and Shading Analysis",
         "authors": "V. Kumar and P. K. Rao",
@@ -402,3 +402,4 @@ optimized_slides = [
 ]
 
 print(f"Total optimized slides: {len(optimized_slides)}")
+
