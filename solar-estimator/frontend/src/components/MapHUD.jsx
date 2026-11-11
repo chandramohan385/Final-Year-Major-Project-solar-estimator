@@ -176,6 +176,14 @@ export default function MapHUD({
     }
   }, [center.lat, center.lng, zoom]);
 
+  // Reset drawing points when exiting draw mode
+  useEffect(() => {
+    if (cadMode !== 'draw') {
+      setDrawnPoints([]);
+      setMousePos(null);
+    }
+  }, [cadMode]);
+
   // Handle map clicks and drawing interaction
   useEffect(() => {
     if (!mapInstanceRef.current) return;

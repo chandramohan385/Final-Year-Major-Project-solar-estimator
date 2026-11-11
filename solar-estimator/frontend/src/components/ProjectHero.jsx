@@ -7,9 +7,9 @@ import {
 /* ─── tiny helper ─── */
 const Tag = ({ children, color = 'slate' }) => {
   const palettes = {
-    slate:   'bg-slate-100 text-slate-700 border-slate-200',
-    blue:    'bg-blue-50  text-blue-700  border-blue-200',
-    amber:   'bg-amber-50 text-amber-700 border-amber-200',
+    slate: 'bg-slate-100 text-slate-700 border-slate-200',
+    blue: 'bg-blue-50  text-blue-700  border-blue-200',
+    amber: 'bg-amber-50 text-amber-700 border-amber-200',
     emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   };
   return (
@@ -21,7 +21,7 @@ const Tag = ({ children, color = 'slate' }) => {
 
 const SectionLabel = ({ n, label }) => (
   <div className="flex items-center gap-3 mb-4">
-    <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{String(n).padStart(2,'0')}</span>
+    <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{String(n).padStart(2, '0')}</span>
     <div className="h-px w-8 bg-slate-300" />
     <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600">{label}</span>
   </div>
@@ -32,11 +32,11 @@ export default function ProjectHero({ onLaunchMap, onOpenReport }) {
 
   /* ── NAV LINKS ── */
   const navLinks = [
-    { id: 'sec-abstract',     label: 'Abstract'     },
-    { id: 'sec-problem',      label: 'Problem'      },
-    { id: 'sec-pipeline',     label: 'Pipeline'     },
-    { id: 'sec-formulas',     label: 'Formulations' },
-    { id: 'sec-benchmark',    label: 'Benchmark'    },
+    { id: 'sec-abstract', label: 'Abstract' },
+    { id: 'sec-problem', label: 'Problem' },
+    { id: 'sec-pipeline', label: 'Pipeline' },
+    { id: 'sec-formulas', label: 'Formulations' },
+    { id: 'sec-benchmark', label: 'Benchmark' },
   ];
 
   return (
@@ -526,12 +526,12 @@ export default function ProjectHero({ onLaunchMap, onOpenReport }) {
               </thead>
               <tbody>
                 {[
-                  ['Cost',            'Open-source / Free', '$150–400/mo', '$300–900/mo', 'INR 15,000–50,000'],
-                  ['GSD Resolution',  '0.07–0.28 m/px',    '0.3–1.0 m/px','0.15–0.5 m/px','N/A (manual)'],
-                  ['Polygon CAD',     'Client-side SVG',   'Server-side', 'Proprietary',  'AutoCAD/manual'],
-                  ['Irradiance Data', 'NASA POWER (free)', 'NREL TMY3',   'Solargis',     'Pyranometer'],
-                  ['CO₂ Offset',      'CEA State-level',   'EGRID only',  'Regional avg', 'Not computed'],
-                  ['Offline Mode',    'Full (WebGL)',       'None',        'None',          'N/A'],
+                  ['Cost', 'Open-source / Free', '$150–400/mo', '$300–900/mo', 'INR 15,000–50,000'],
+                  ['GSD Resolution', '0.07–0.28 m/px', '0.3–1.0 m/px', '0.15–0.5 m/px', 'N/A (manual)'],
+                  ['Polygon CAD', 'Client-side SVG', 'Server-side', 'Proprietary', 'AutoCAD/manual'],
+                  ['Irradiance Data', 'NASA POWER (free)', 'NREL TMY3', 'Solargis', 'Pyranometer'],
+                  ['CO₂ Offset', 'CEA State-level', 'EGRID only', 'Regional avg', 'Not computed'],
+                  ['Offline Mode', 'Full (WebGL)', 'None', 'None', 'N/A'],
                 ].map((row, ri) => (
                   <tr
                     key={ri}
@@ -567,11 +567,11 @@ export default function ProjectHero({ onLaunchMap, onOpenReport }) {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
               { icon: <Satellite className="w-5 h-5" />, label: 'Sub-meter GSD', accent: '#f59e0b' },
-              { icon: <Cpu className="w-5 h-5" />,       label: 'GrabCut AI',    accent: '#2563eb' },
-              { icon: <Globe2 className="w-5 h-5" />,    label: '3D Globe View', accent: '#0891b2' },
+              { icon: <Cpu className="w-5 h-5" />, label: 'GrabCut AI', accent: '#2563eb' },
+              { icon: <Globe2 className="w-5 h-5" />, label: '3D Globe View', accent: '#0891b2' },
               { icon: <BarChart3 className="w-5 h-5" />, label: '25-yr Forecast', accent: '#7c3aed' },
-              { icon: <Leaf className="w-5 h-5" />,      label: 'CO₂ Tracking',  accent: '#059669' },
-              { icon: <Database className="w-5 h-5" />,  label: 'NASA POWER',    accent: '#dc2626' },
+              { icon: <Leaf className="w-5 h-5" />, label: 'CO₂ Tracking', accent: '#059669' },
+              { icon: <Database className="w-5 h-5" />, label: 'NASA POWER', accent: '#dc2626' },
             ].map((f, i) => (
               <div
                 key={i}

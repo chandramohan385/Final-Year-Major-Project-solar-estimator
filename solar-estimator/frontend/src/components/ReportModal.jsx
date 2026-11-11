@@ -233,7 +233,6 @@ export default function ReportModal({
           </div>
           );
         })()}
-        )}
 
         {/* TAB 2: CACHED SCANS HISTORY */}
         {activeTab === 'history' && (
