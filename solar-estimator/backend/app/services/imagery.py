@@ -81,18 +81,18 @@ class SatelliteImageryService:
                         except Exception as e:
                             logger.warning(f"Error downloading tile ({zoom}/{ty}/{tx}): {e}")
 
-            if tiles_downloaded > 0:
+            expected = (max_tx - min_tx + 1) * (max_ty - min_ty + 1)
+            if tiles_downloaded == expected:
                 crop_left = int(round(px - 256.0 - (min_tx * 256)))
                 crop_top = int(round(py - 256.0 - (min_ty * 256)))
                 patch = composite.crop((crop_left, crop_top, crop_left + 512, crop_top + 512))
                 return np.array(patch), proj
+            logger.warning(f"Only {tiles_downloaded}/{expected} satellite tiles downloaded.")
 
         except Exception as e:
-            logger.warning(f"Could not download live satellite composite: {e}. Generating fallback patch.")
+            logger.warning(f"Could not download satellite imagery: {e}")
 
-        # Fallback patch if network is offline
-        fallback_img = np.full((512, 512, 3), 120, dtype=np.uint8)
-        return fallback_img, proj
+        return None, proj
 
     @classmethod
     def process_uploaded_image(cls, image_bytes: bytes) -> Tuple[np.ndarray, Tuple[int, int]]:

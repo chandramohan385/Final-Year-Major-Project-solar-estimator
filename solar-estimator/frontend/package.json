@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite --port 3000 --host",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test src/utils/solar.test.js src/utils/panels.test.js"
   },
   "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.1",
     "leaflet": "^1.9.4",
-    "lucide-react": "^0.344.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "three": "^0.186.1"
@@ -19,9 +20,6 @@
     "@types/react": "^18.2.66",
     "@types/react-dom": "^18.2.22",
     "@vitejs/plugin-react": "^4.2.1",
-    "autoprefixer": "^10.4.18",
-    "postcss": "^8.4.35",
-    "tailwindcss": "^3.4.1",
     "vite": "^5.1.4"
   }
 }

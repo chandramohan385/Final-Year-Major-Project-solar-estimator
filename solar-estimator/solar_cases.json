@@ -1,0 +1,12 @@
+[
+  {"name": "village house", "in": {"area": 115.3, "lat": 17.3502, "lng": 78.2864, "ghi": 1957.3, "eff": 0.2, "pr": 0.75, "rate": 7.5, "cost": 55000},
+   "out": {"estimated_panels": 7, "system_capacity_kw": 2.8, "annual_energy_kwh": 4110.3, "subsidy_amount": 74400, "net_cost": 79600, "payback_years": 2.6, "carbon_offset_tons": 2.77, "currency_code": "INR"}},
+  {"name": "25% efficient panels", "in": {"area": 120, "lat": 17.385, "lng": 78.4867, "ghi": 2000, "eff": 0.25, "pr": 0.75, "rate": 7.5, "cost": 55000},
+   "out": {"estimated_panels": 8, "system_capacity_kw": 4.0, "annual_energy_kwh": 6000, "subsidy_amount": 78000, "net_cost": 142000, "payback_years": 3.2, "carbon_offset_tons": 4.05}},
+  {"name": "tariff and cost settings", "in": {"area": 120, "lat": 17.385, "lng": 78.4867, "ghi": 2000, "eff": 0.2, "pr": 0.8, "rate": 10, "cost": 60000},
+   "out": {"system_capacity_kw": 3.2, "annual_energy_kwh": 5120, "annual_savings": 51200, "net_cost": 114000, "payback_years": 2.2}},
+  {"name": "large roof", "in": {"area": 1000, "lat": 17.385, "lng": 78.4867, "ghi": 2000, "eff": 0.2, "pr": 0.75, "rate": 7.5, "cost": 55000},
+   "out": {"estimated_panels": 350, "system_capacity_kw": 140, "annual_energy_kwh": 210000, "subsidy_amount": 0, "net_cost": 7700000, "payback_years": 4.9}},
+  {"name": "Berlin ignores INR settings", "in": {"area": 120, "lat": 52.52, "lng": 13.405, "ghi": 1000, "eff": 0.2, "pr": 0.75, "rate": 7.5, "cost": 55000},
+   "out": {"system_capacity_kw": 3.2, "annual_energy_kwh": 2400, "annual_savings": 672, "net_cost": 2688, "payback_years": 4.0, "currency_code": "EUR"}}
+]

@@ -1,5 +1,5 @@
 # High-Resolution Solar Rooftop Energy Potential Estimator
-### Tactical Architectural HUD & Deep Learning Geospatial Engine
+### Measure a roof from satellite images and see what solar could earn on it
 
 An end-to-end full-stack geospatial platform that segments rooftops from satellite and aerial imagery using deep learning, calculates physical usable surface areas, and computes annual solar generation potential ($kWh$), payback periods, financial ROI, and carbon offset metrics.
 
@@ -21,13 +21,12 @@ solar-estimator/
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/
-│   │   ├── components/          # MapHUD, CommandBar, MetricsPanel, Modals
-│   │   ├── hooks/               # useSolarAPI hook
-│   │   ├── App.jsx              # Main HUD state orchestrator
+│   │   ├── components/          # Map, globe, result sheet, dialogs, print report
+│   │   ├── utils/               # API calls, calculations, panel layout, formatting (+ tests)
+│   │   ├── App.jsx              # Application state
 │   │   ├── main.jsx             # React entrypoint
-│   │   └── index.css            # Tailwind & Cyber HUD Glassmorphic styles
+│   │   └── index.css            # All styles; colours are set at the top
 │   ├── package.json
-│   ├── tailwind.config.js
 │   └── vite.config.js
 ```
 
@@ -39,9 +38,8 @@ solar-estimator/
 
 ### Frontend
 - **Framework**: React 18, [Vite](https://vitejs.dev/)
-- **Styling**: Tailwind CSS with custom HUD themes (Cyberpunk Green `#00F5D4`, Volt Yellow `#FEE440`, Radar Cyan `#06B6D4`, Obsidian `#030712`)
-- **Map & Canvas**: Leaflet with high-resolution **Esri World Imagery** satellite tiles, custom dynamic targeting reticles, radar sweep animations, and vector polygon overlays.
-- **Icons**: Lucide React
+- **Styling**: Plain CSS, with the Anek Latin typeface bundled in the app
+- **Map**: Leaflet with **Esri World Imagery** satellite tiles; Three.js for the globe (loaded only when opened)
 
 ---
 
@@ -53,7 +51,9 @@ $$\text{Resolution (m/px)} = \frac{156543.03392 \times \cos\left(\frac{\phi \cdo
 
 $$\text{Gross Area } (m^2) = \text{Total Building Pixels} \times \left(\text{Resolution}\right)^2$$
 
-$$\text{Usable Area } (m^2) = \text{Gross Area} \times \text{Usable Fraction } (75\%)$$
+$$\text{Usable Area } (m^2) = \text{Gross Area} \times f(\text{Gross Area})$$
+
+The usable fraction $f$ keeps houses (up to 250 m²) at household scale, then rises smoothly to 70% for roofs of 1000 m² and above. See `usable_area_for()` in `geo_engine.py`.
 
 ### 2. Photovoltaic Energy Yield
 $$\text{Annual Energy } (kWh) = \text{Usable Area } (m^2) \times \text{Solar Irradiance } (kWh/m^2/yr) \times \eta_{panel} \times PR$$
@@ -61,7 +61,9 @@ $$\text{Annual Energy } (kWh) = \text{Usable Area } (m^2) \times \text{Solar Irr
 - $PR$: Performance ratio / system derate (default $0.75$)
 
 ### 3. Decarbonization & Economic Amortization
-$$\text{Carbon Offset (Metric Tons/yr)} = \frac{\text{Annual Energy } (kWh) \times 0.82 \text{ kg CO}_2/kWh}{1000}$$
+$$\text{Carbon Offset (Metric Tons/yr)} = \frac{\text{Annual Energy } (kWh) \times 0.675 \text{ kg CO}_2/kWh}{1000}$$
+
+(India: CEA CO₂ Baseline Database v22.0, FY 2025-26, one factor for the whole Indian Grid.)
 
 $$\text{Estimated CapEx} = \text{Usable Area} \times \text{Cost per } m^2$$
 
@@ -89,21 +91,23 @@ npm run dev
 ```
 Open `http://localhost:3000` in your web browser.
 
+### 3. Run the Tests
+```bash
+cd solar-estimator/backend
+pip install -r requirements-dev.txt
+python -m pytest
+
+cd ../frontend
+npm test
+```
+
 ---
 
-## 🕹️ Interactive HUD Features
+## 🕹️ Using the App
 
-1. **Floating Command Bar**:
-   - Geocoding address search (OpenStreetMap Nominatim) or manual coordinates (`lat, lng`).
-   - Quick City Presets (Hyderabad, San Francisco, Dubai, Tokyo, Sydney, Berlin).
-   - "Scan Roof" triggers the architectural radar sweep and deep learning inference.
-2. **Tactile Targeting Reticle**:
-   - High-tech heads-up display crosshairs, compass bearings (N, S, E, W), live coordinates readout, and click-to-reposition reticle anywhere on Earth.
-3. **Interactive Vector Polygon Overlays**:
-   - Visualizes segmented roof facets directly on satellite tiles.
-   - Click individual facets on the map or bottom drawer to **toggle panels ON/OFF**; all metrics dynamically update in real time!
-4. **Aerial Image Segmentation Lab**:
-   - Upload drone or satellite photos (JPG, PNG) to run the U-Net inference, view the side-by-side mask overlay, and calculate instantaneous solar outputs.
-5. **Solar Audit Specifications & Caching**:
-   - Detailed engineering report with printable layout (`window.print()`) and JSON export.
-   - Real-time persistent caching of scanned coordinates.
+1. **Find a roof**: search for an address or enter `latitude, longitude`, then move the map until the target is on the roof. The globe is there for jumping further away.
+2. **Scan or draw**: "Scan roof" outlines the roof with OpenCV GrabCut. "Draw roof" lets you click its corners yourself.
+3. **Correct the outline**: drag any corner and the figures update as you move it. The 1 m × 2 m panels on the map are drawn to scale.
+4. **Change the assumptions**: electricity price, installation cost, panel efficiency and system losses.
+5. **Use a photo**: measure the bright areas of a drone or satellite photo, using the ground size of one pixel.
+6. **Past scans and printing**: reopen earlier scans, or print a one-page estimate with a scale drawing of the roof.

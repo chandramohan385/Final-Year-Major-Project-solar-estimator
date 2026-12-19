@@ -9,7 +9,7 @@ An end-to-end full-stack geospatial platform that segments rooftops from sub-met
 
 ## 🏗️ Project Architecture
 
-- **Frontend**: React 18, Vite, Tailwind CSS, Leaflet, Three.js 3D Earth Globe
+- **Frontend**: React 18, Vite, Leaflet, Three.js 3D Earth Globe
 - **Backend**: Python 3.11, FastAPI, Uvicorn, OpenCV GrabCut, Shapely, NASA POWER Climatology API
 - **Deployment**: Dockerized backend (Render) + Static SPA frontend (Vercel)
 

@@ -2,9 +2,7 @@ import math
 import httpx
 import logging
 from typing import Dict, Any, List, Tuple, Optional
-from shapely.geometry import Polygon, MultiPolygon, mapping
-from shapely.affinity import scale, rotate, translate
-from app.core.config import settings, INDIA_STATE_CO2_FACTORS
+from app.core.config import settings, INDIA_GRID_CO2_FACTOR
 
 logger = logging.getLogger("solar-estimator.geo_engine")
 
@@ -12,16 +10,6 @@ class GeospatialMathEngine:
     """Geospatial calculations and physical solar energy modeling engine."""
     
     _ghi_cache: Dict[str, float] = {}
-
-    @staticmethod
-    def calculate_ground_resolution(latitude: float, zoom: int = 18) -> float:
-        """
-        Calculates ground resolution (meters/pixel) for standard Web Mercator tile coordinates
-        at a specific latitude and zoom level.
-        Formula: resolution = (156543.03392 * cos(lat * pi / 180)) / (2 ^ zoom)
-        """
-        lat_rad = math.radians(latitude)
-        return (156543.03392 * math.cos(lat_rad)) / (2 ** zoom)
 
     @staticmethod
     def estimate_solar_irradiance(latitude: float, longitude: float) -> float:
@@ -42,15 +30,15 @@ class GeospatialMathEngine:
         return round(max(850.0, min(2400.0, base_ghi * regional_factor)), 1)
 
     @classmethod
-    async def fetch_nasa_ghi(cls, latitude: float, longitude: float) -> float:
+    async def fetch_nasa_ghi(cls, latitude: float, longitude: float) -> Tuple[float, str]:
         """
         Fetches climatological Global Horizontal Irradiance (GHI in kWh/m²/yr)
         from NASA POWER Climatology API (All Sky Surface Shortwave Downward Irradiance).
-        Caches results in-memory and falls back gracefully to local estimate.
+        Returns (GHI, source). Only real NASA values are cached, so an outage is retried next time.
         """
         cache_key = f"{round(latitude, 2)},{round(longitude, 2)}"
         if cache_key in cls._ghi_cache:
-            return cls._ghi_cache[cache_key]
+            return cls._ghi_cache[cache_key], "NASA POWER"
 
         try:
             url = (
@@ -69,13 +57,12 @@ class GeospatialMathEngine:
                         annual_ghi = round(float(daily_ghi) * 365.25, 1)
                         cls._ghi_cache[cache_key] = annual_ghi
                         logger.info(f"Retrieved NASA POWER GHI for ({latitude}, {longitude}): {annual_ghi} kWh/m²/yr")
-                        return annual_ghi
+                        return annual_ghi, "NASA POWER"
         except Exception as e:
             logger.warning(f"NASA POWER API unavailable or timed out ({e}). Using algorithmic irradiance estimate.")
 
         fallback = cls.estimate_solar_irradiance(latitude, longitude)
-        cls._ghi_cache[cache_key] = fallback
-        return fallback
+        return fallback, "Latitude estimate"
 
     @classmethod
     def calculate_polygon_geodesic_area(cls, ring_coords: List[List[float]], center_lat: float) -> float:
@@ -109,19 +96,17 @@ class GeospatialMathEngine:
         return round(abs(area_sum) * 0.5, 2)
 
     @classmethod
-    def get_regional_profile(cls, latitude: float, longitude: float, state_name: Optional[str] = None) -> Dict[str, Any]:
+    def get_regional_profile(cls, latitude: float, longitude: float) -> Dict[str, Any]:
         """
         Intelligently resolves regional electricity grid, emission factor,
         currency symbol, and tariff rates from geographical coordinates.
         """
         # India Bounding Box: 6.5N - 37.5N, 68.0E - 97.5E
         if 6.5 <= latitude <= 37.5 and 68.0 <= longitude <= 97.5:
-            applied_state = state_name or "Telangana"
-            co2 = cls.get_co2_factor_for_state(applied_state)
             return {
                 "country": "India",
-                "grid_name": f"{applied_state} Grid (CEA v20)",
-                "co2_factor": co2,
+                "grid_name": "Indian Grid (CEA v22)",
+                "co2_factor": INDIA_GRID_CO2_FACTOR,
                 "currency_symbol": "₹",
                 "currency_code": "INR",
                 "electricity_rate": 7.50,
@@ -214,216 +199,105 @@ class GeospatialMathEngine:
             "subsidy_name": "Clean Energy Tax Credit"
         }
 
+    # Usable area (m²) by gross roof area (m²). Houses keep the household-scale sizing
+    # (about 1.6-4.8 kWp up to 250 m²); the share then rises smoothly to
+    # DEFAULT_USABLE_RATIO at 1000 m², so there is no jump at any roof size.
+    USABLE_AREA_CURVE = [
+        (0.0, 0.0), (40.0, 8.0), (80.0, 12.0), (120.0, 16.0), (250.0, 24.0),
+        (1000.0, 1000.0 * settings.DEFAULT_USABLE_RATIO),
+    ]
+    RESIDENTIAL_MAX_M2 = 250.0
+
     @classmethod
-    def get_co2_factor_for_state(cls, state_name: Optional[str]) -> float:
-        """Returns Central Electricity Authority (CEA) emission factor (kg CO2/kWh)."""
-        if not state_name:
-            return settings.DEFAULT_GRID_EMISSION_FACTOR
-        return INDIA_STATE_CO2_FACTORS.get(state_name, settings.DEFAULT_GRID_EMISSION_FACTOR)
+    def usable_area_for(cls, total_area_m2: float) -> float:
+        """Usable roof area: continuous and never decreasing with gross area."""
+        curve = cls.USABLE_AREA_CURVE
+        if total_area_m2 >= curve[-1][0]:
+            return total_area_m2 * settings.DEFAULT_USABLE_RATIO
+        for (x0, y0), (x1, y1) in zip(curve, curve[1:]):
+            if total_area_m2 <= x1:
+                return y0 + (y1 - y0) * (max(total_area_m2, 0.0) - x0) / (x1 - x0)
+        return 0.0
+
+    @staticmethod
+    def pm_surya_ghar_subsidy(capacity_kw: float) -> float:
+        """Rs 30,000/kW for the first 2 kW, Rs 18,000 for the third kW, capped at Rs 78,000."""
+        return round(min(capacity_kw, 2.0) * 30000.0 + min(max(capacity_kw - 2.0, 0.0), 1.0) * 18000.0, 2)
 
     @classmethod
     def calculate_potential(
         cls,
-        building_pixels: Optional[int] = None,
-        total_area_m2: Optional[float] = None,
+        total_area_m2: float,
         latitude: float = 17.385,
         longitude: float = 78.4867,
-        zoom: int = 19,
         irradiance: Optional[float] = None,
         panel_efficiency: float = 0.20,
         performance_ratio: float = 0.75,
         electricity_rate: float = 7.50,
         cost_per_kwp: float = 55000.0,
-        usable_fraction: float = 0.70,
-        state: Optional[str] = None
     ) -> Dict[str, Any]:
         """
-        Industry-grade physical solar modeling calculating gross/usable roof footprint,
-        PV module count, capacity (kWp), annual generation, CEA decarbonization,
-        simple payback, and degradation-adjusted 25-year lifetime ROI.
+        Roof area -> panels, capacity, yearly energy, CO2, cost, payback and 25-year ROI.
+        `electricity_rate` and `cost_per_kwp` are in INR and apply to Indian sites only;
+        elsewhere the regional values are used.
+        Keep in step with frontend/src/utils/solar.js (shared cases: solar-estimator/solar_cases.json).
         """
-        res_m = cls.calculate_ground_resolution(latitude, zoom)
-        if total_area_m2 is not None and total_area_m2 > 0:
-            total_area = float(total_area_m2)
-        else:
-            pixel_area_m2 = res_m ** 2
-            total_area = (building_pixels or 1000) * pixel_area_m2
-        
-        # 1. Resolve Geographic & Regional Profile (Currency, Grid, Tariff, Subsidies)
-        profile = cls.get_regional_profile(latitude, longitude, state_name=state)
-        currency_symbol = profile["currency_symbol"]
-        currency_code = profile["currency_code"]
-        grid_name = profile["grid_name"]
-        co2_factor = profile["co2_factor"]
-        subsidy_name = profile["subsidy_name"]
-        
-        # Dynamically set rates if default benchmark was passed
-        active_electricity_rate = electricity_rate if (electricity_rate != 7.50 or profile["is_india"]) else profile["electricity_rate"]
-        active_cost_per_kwp = cost_per_kwp if (cost_per_kwp != 55000.0 or profile["is_india"]) else profile["cost_per_kwp"]
+        total_area = float(total_area_m2)
+        profile = cls.get_regional_profile(latitude, longitude)
+        is_india = profile["is_india"]
+        rate = electricity_rate if is_india else profile["electricity_rate"]
+        unit_cost = cost_per_kwp if is_india else profile["cost_per_kwp"]
 
-        # A. Intelligent Scale Detection & Realistic Sizing
-        # Typical residential footprints are <= 250 m² (~2,700 sq ft).
-        is_residential = total_area <= 250.0
-        
-        if is_residential:
-            building_category = "Residential House"
-            # Realistic shadow-free area (accounting for Mumty, tanks, clothes drying, and 1m perimeter setback)
-            effective_usable_fraction = 0.25 if total_area > 120 else 0.35
-            target_usable_area = total_area * effective_usable_fraction
-            
-            # Sizing recommended modules: standard 400W panels
-            raw_panels = math.floor(target_usable_area / settings.DEFAULT_MODULE_AREA_M2)
-            if total_area < 80:
-                num_standard_panels = max(4, min(raw_panels, 6))      # 1.6 - 2.4 kWp (small home)
-            elif total_area <= 160:
-                num_standard_panels = max(6, min(raw_panels, 8))      # 2.4 - 3.2 kWp (standard 3BHK / duplex)
-            else:
-                num_standard_panels = max(8, min(raw_panels, 12))     # 3.2 - 4.8 kWp (large villa)
-            
-            usable_area = round(num_standard_panels * settings.DEFAULT_MODULE_AREA_M2, 1)
-            peak_system_capacity_kw = round((num_standard_panels * settings.DEFAULT_PANEL_RATING_W) / 1000.0, 2)
-            
-            # Central Government Subsidy / Clean Energy Credits
-            if profile["is_india"]:
-                if peak_system_capacity_kw >= 3.0:
-                    subsidy_amount = 78000.0
-                else:
-                    subsidy_amount = round(peak_system_capacity_kw * 30000.0, 2)
-            else:
-                # 30% Federal / Regional Clean Energy Credit
-                gross_pre = round(peak_system_capacity_kw * active_cost_per_kwp, 2)
-                subsidy_amount = round(gross_pre * 0.30, 2)
+        target_usable = cls.usable_area_for(total_area)
+        panels = max(1, math.floor(target_usable / settings.DEFAULT_MODULE_AREA_M2 + 1e-9))
+        # 1 kW/m² test irradiance: a 2 m² module at 20% efficiency is rated 400 W
+        panel_w = 1000.0 * settings.DEFAULT_MODULE_AREA_M2 * panel_efficiency
+        capacity_kw = round(panels * panel_w / 1000.0, 2)
+
+        is_residential = total_area <= cls.RESIDENTIAL_MAX_M2
+        total_capex = round(capacity_kw * unit_cost, 2)
+        if not is_residential:
+            subsidy = 0.0
+        elif is_india:
+            subsidy = cls.pm_surya_ghar_subsidy(capacity_kw)
         else:
-            building_category = "Commercial / Industrial Complex"
-            usable_area = round(total_area * usable_fraction, 1)
-            num_standard_panels = max(1, math.floor(usable_area / settings.DEFAULT_MODULE_AREA_M2))
-            peak_system_capacity_kw = round((num_standard_panels * settings.DEFAULT_PANEL_RATING_W) / 1000.0, 2)
-            subsidy_amount = 0.0
-        
-        # B. Annual Generation: Peak Capacity (kWp) * Annual GHI (kWh/m²/yr) * Performance Ratio (PR)
-        annual_irradiance = irradiance if (irradiance is not None and irradiance > 0) else cls.estimate_solar_irradiance(latitude, longitude)
-        annual_energy = peak_system_capacity_kw * annual_irradiance * performance_ratio
-        
-        # C. Environmental Decarbonization (Regional Grid Factor)
-        carbon_offset_tons = (annual_energy * co2_factor) / 1000.0
-        trees_equivalent = round(carbon_offset_tons * 45) # ~45 mature trees equivalent per ton CO2/yr
-        
-        # D. CapEx & Economics
-        total_capex = round(peak_system_capacity_kw * active_cost_per_kwp, 2)
-        net_capex = max(500.0 if not profile["is_india"] else 5000.0, round(total_capex - subsidy_amount, 2))
-        annual_savings = round(annual_energy * active_electricity_rate, 2)
-        payback_years = round(net_capex / max(annual_savings, 1.0), 1)
-        
-        # E. 25-Year Compound Degradation Model (~0.7% degradation/year, ~8% O&M reserve)
-        degradation_rate = settings.ANNUAL_DEGRADATION_RATE
-        lifetime_energy = sum([
-            annual_energy * ((1.0 - degradation_rate) ** yr)
-            for yr in range(25)
-        ])
-        lifetime_savings = lifetime_energy * active_electricity_rate * 0.92  # 8% total life-cycle inverter replacements / O&M
-        lifetime_roi = round(((lifetime_savings - net_capex) / max(net_capex, 1.0)) * 100.0, 1)
-        
+            subsidy = round(total_capex * 0.30, 2)
+        net_cost = round(max(total_capex - subsidy, 0.0), 2)
+
+        ghi = irradiance if (irradiance is not None and irradiance > 0) else cls.estimate_solar_irradiance(latitude, longitude)
+        annual_energy = capacity_kw * ghi * performance_ratio
+        carbon_tons = annual_energy * profile["co2_factor"] / 1000.0
+        annual_savings = annual_energy * rate
+
+        # 0.7%/year degradation; 8% of savings reserved for O&M and inverter replacement
+        lifetime_savings = annual_savings * 0.92 * sum(
+            (1.0 - settings.ANNUAL_DEGRADATION_RATE) ** yr for yr in range(25)
+        )
         return {
             "total_area_m2": round(total_area, 1),
-            "usable_area_m2": round(usable_area, 1),
-            "pixel_resolution_m": round(res_m, 4),
-            "solar_irradiance_kwh_m2": annual_irradiance,
+            "usable_area_m2": round(target_usable, 1),
+            "solar_irradiance_kwh_m2": ghi,
             "annual_energy_kwh": round(annual_energy, 1),
-            "carbon_offset_tons": round(carbon_offset_tons, 2),
-            "co2_factor_used": co2_factor,
-            "state_applied": grid_name,
-            "currency_symbol": currency_symbol,
-            "currency_code": currency_code,
-            "subsidy_name": subsidy_name,
-            "trees_equivalent": trees_equivalent,
-            "estimated_cost": round(total_capex, 2),
-            "subsidy_amount": round(subsidy_amount, 2),
-            "net_cost": round(net_capex, 2),
-            "building_category": building_category,
+            "carbon_offset_tons": round(carbon_tons, 2),
+            "co2_factor_used": profile["co2_factor"],
+            "state_applied": profile["grid_name"],
+            "currency_symbol": profile["currency_symbol"],
+            "currency_code": profile["currency_code"],
+            "subsidy_name": profile["subsidy_name"],
+            "trees_equivalent": round(carbon_tons * 45),
+            "estimated_cost": total_capex,
+            "subsidy_amount": subsidy,
+            "net_cost": net_cost,
+            "building_category": "Residential House" if is_residential else "Commercial / Industrial Complex",
             "annual_savings": round(annual_savings, 2),
-            "payback_years": max(1.0, payback_years),
-            "roi_percentage": max(0.0, lifetime_roi),
-            "estimated_panels": num_standard_panels,
-            "system_capacity_kw": peak_system_capacity_kw
-        }
-
-    @staticmethod
-    def generate_rooftop_segments(
-        center_lat: float,
-        center_lng: float,
-        usable_area: float,
-        num_segments: int = 4,
-        irradiance: float = 1800.0,
-        performance_ratio: float = 0.75
-    ) -> Dict[str, Any]:
-        """
-        Generates structured GeoJSON FeatureCollection representing discrete segmented
-        rooftop facets with individual orientation, panel counts, and toggle capability.
-        """
-        roof_radius_m = math.sqrt(usable_area) * 0.65
-        lat_deg_per_m = 1.0 / 111320.0
-        lng_deg_per_m = 1.0 / (111320.0 * math.cos(math.radians(center_lat)))
-        
-        features = []
-        d_lat = roof_radius_m * lat_deg_per_m
-        d_lng = roof_radius_m * lng_deg_per_m
-        
-        orientations = [
-            ("South Facing (Optimal)", 1.0, 180),
-            ("East Facing (Morning)", 0.88, 90),
-            ("West Facing (Afternoon)", 0.89, 270),
-            ("Flat / North Section", 0.78, 0)
-        ]
-        
-        offsets = [
-            (-0.35, -0.35, 0.25, 0.45),
-            (0.15, -0.35, 0.45, 0.35),
-            (-0.35, 0.15, 0.38, 0.4),
-            (0.12, 0.12, 0.42, 0.42)
-        ]
-        
-        segment_count = min(num_segments, len(offsets))
-        sub_area = usable_area / segment_count
-        
-        for i in range(segment_count):
-            ox, oy, w, h = offsets[i]
-            x1 = center_lng + (ox * d_lng)
-            y1 = center_lat + (oy * d_lat)
-            x2 = center_lng + ((ox + w) * d_lng)
-            y2 = center_lat + ((oy + h) * d_lat)
-            
-            angle_deg = 12 * (i + 1)
-            box_poly = Polygon([[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]])
-            rotated = rotate(box_poly, angle_deg, origin=(center_lng, center_lat))
-            
-            label, eff_factor, azimuth = orientations[i % len(orientations)]
-            seg_area = round(sub_area * (0.9 + (i * 0.06)), 1)
-            seg_panels = max(1, math.floor(seg_area / 2.0))
-            seg_kwp = round((seg_panels * 400.0) / 1000.0, 2)
-            seg_kwh = round(seg_kwp * irradiance * performance_ratio * eff_factor, 1)
-            
-            feature = {
-                "type": "Feature",
-                "id": f"roof-seg-{i+1}",
-                "properties": {
-                    "id": f"roof-seg-{i+1}",
-                    "name": f"Facet #{i+1} - {label}",
-                    "orientation": label,
-                    "azimuth_deg": azimuth,
-                    "area_m2": seg_area,
-                    "system_kwp": seg_kwp,
-                    "annual_kwh": seg_kwh,
-                    "efficiency_factor": eff_factor,
-                    "panel_capacity": seg_panels,
-                    "active": True
-                },
-                "geometry": mapping(rotated)
-            }
-            features.append(feature)
-            
-        return {
-            "type": "FeatureCollection",
-            "features": features
+            "payback_years": round(net_cost / max(annual_savings, 1.0), 1),
+            "roi_percentage": round((lifetime_savings - net_cost) / max(net_cost, 1.0) * 100.0, 1),
+            "estimated_panels": panels,
+            "system_capacity_kw": capacity_kw,
+            "electricity_rate": rate,
+            "cost_per_kwp": unit_cost,
+            "panel_efficiency": panel_efficiency,
+            "performance_ratio": performance_ratio,
         }
 
 geo_engine = GeospatialMathEngine()

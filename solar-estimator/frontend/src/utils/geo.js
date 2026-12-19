@@ -52,8 +52,8 @@ export function getRegionalProfile(lat, lng) {
   if (lat >= 6.5 && lat <= 37.5 && lng >= 68.0 && lng <= 97.5) {
     return {
       country: 'India',
-      gridName: 'Telangana Grid (CEA v20)',
-      co2Factor: 0.82,
+      gridName: 'Indian Grid (CEA v22)',
+      co2Factor: 0.675,
       currencySymbol: '₹',
       currencyCode: 'INR',
       electricityRate: 7.50,
@@ -101,7 +101,7 @@ export function getRegionalProfile(lat, lng) {
       currencyCode: 'AED',
       electricityRate: 0.38,
       costPerKwp: 4200,
-      subsidyName: 'Shams Dubai Solar Initiative',
+      subsidyName: 'Shams Dubai Initiative',
       isIndia: false
     };
   }
@@ -115,7 +115,7 @@ export function getRegionalProfile(lat, lng) {
       currencyCode: 'JPY',
       electricityRate: 28.0,
       costPerKwp: 240000,
-      subsidyName: 'Metropolitan Clean Energy Subsidy',
+      subsidyName: 'Tokyo Metropolitan Subsidy',
       isIndia: false
     };
   }

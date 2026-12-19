@@ -9,7 +9,7 @@ from app.core.config import settings
 logger = logging.getLogger("solar-estimator.supabase")
 
 # Local SQLite storage file for persistence when Supabase credentials are not live
-DB_PATH = os.path.join(os.path.dirname(__file__), "solar_cache.db")
+DB_PATH = os.getenv("SOLAR_DB_PATH", os.path.join(os.path.dirname(__file__), "solar_cache.db"))
 
 def init_local_db():
     try:
@@ -29,9 +29,13 @@ def init_local_db():
                 payback_years REAL,
                 roi_percentage REAL,
                 geojson_data TEXT,
-                created_at TEXT
+                created_at TEXT,
+                metrics_json TEXT
             )
         """)
+        # Databases made before metrics_json existed
+        if "metrics_json" not in [c[1] for c in cursor.execute("PRAGMA table_info(processed_scans)")]:
+            cursor.execute("ALTER TABLE processed_scans ADD COLUMN metrics_json TEXT")
         conn.commit()
         conn.close()
     except Exception as e:
@@ -62,7 +66,8 @@ class SupabaseService:
         """Saves a processed solar scan to Supabase or local cache."""
         report_id = report_data.get("id") or f"scan_{int(datetime.utcnow().timestamp()*1000)}"
         report_data["id"] = report_id
-        report_data["created_at"] = datetime.utcnow().isoformat()
+        report_data["created_at"] = datetime.utcnow().isoformat() + "Z"  # UTC marker, so browsers show local time
+        metrics = report_data.pop("metrics", None)  # full result, kept locally only
         
         if self.use_supabase and self.client:
             try:
@@ -79,8 +84,8 @@ class SupabaseService:
                 INSERT OR REPLACE INTO processed_scans (
                     id, latitude, longitude, zoom, address, total_area_m2, usable_area_m2,
                     annual_energy_kwh, carbon_offset_tons, payback_years, roi_percentage,
-                    geojson_data, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    geojson_data, created_at, metrics_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 report_id,
                 report_data.get("latitude", 0.0),
@@ -94,7 +99,8 @@ class SupabaseService:
                 report_data.get("payback_years", 0.0),
                 report_data.get("roi_percentage", 0.0),
                 json.dumps(report_data.get("rooftop_polygon_geojson", {})),
-                report_data["created_at"]
+                report_data["created_at"],
+                json.dumps(metrics) if metrics else None
             ))
             conn.commit()
             conn.close()
@@ -128,6 +134,9 @@ class SupabaseService:
                         item["rooftop_polygon_geojson"] = json.loads(item["geojson_data"])
                     except Exception:
                         pass
+                metrics_json = item.pop("metrics_json", None)
+                if metrics_json:
+                    item.update(json.loads(metrics_json))
                 results.append(item)
             conn.close()
             return results
