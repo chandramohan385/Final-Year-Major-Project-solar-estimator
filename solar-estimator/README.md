@@ -38,8 +38,8 @@ solar-estimator/
 
 ### Frontend
 - **Framework**: React 18, [Vite](https://vitejs.dev/)
-- **Styling**: Plain CSS, with the Anek Latin typeface bundled in the app
-- **Map**: Leaflet with **Esri World Imagery** satellite tiles; Three.js for the globe (loaded only when opened)
+- **Styling**: Plain CSS, with the Shrikhand and Hind typefaces bundled in the app
+- **Map**: Leaflet with **Esri World Imagery** satellite tiles; Three.js for the globe and the 3D roof
 
 ---
 
@@ -108,6 +108,7 @@ npm test
 1. **Find a roof**: search for an address or enter `latitude, longitude`, then move the map until the target is on the roof. The globe is there for jumping further away.
 2. **Scan or draw**: "Scan roof" outlines the roof with OpenCV GrabCut. "Draw roof" lets you click its corners yourself.
 3. **Correct the outline**: drag any corner and the figures update as you move it. The 1 m × 2 m panels on the map are drawn to scale.
-4. **Change the assumptions**: electricity price, installation cost, panel efficiency and system losses.
-5. **Use a photo**: measure the bright areas of a drone or satellite photo, using the ground size of one pixel.
-6. **Past scans and printing**: reopen earlier scans, or print a one-page estimate with a scale drawing of the roof.
+4. **See it in the sun**: switch to "In the sun" for a 3D model of the measured roof, then drag the sun to see the shadows and output through an average day.
+5. **Change the assumptions**: electricity price, installation cost, panel efficiency and system losses.
+6. **Use a photo**: measure the bright areas of a drone or satellite photo, using the ground size of one pixel.
+7. **Past scans and printing**: reopen earlier scans, or print a one-page estimate with a scale drawing of the roof.

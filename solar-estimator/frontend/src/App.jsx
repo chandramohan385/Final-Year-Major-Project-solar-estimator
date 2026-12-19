@@ -1,5 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import TopBar from './components/TopBar.jsx';
+import SearchForm from './components/SearchForm.jsx';
+import Start from './components/Start.jsx';
 import MapView from './components/MapView.jsx';
 import ResultSheet from './components/ResultSheet.jsx';
 import HistoryDialog from './components/HistoryDialog.jsx';
@@ -13,6 +15,7 @@ import { HOME, distance, findPlace } from './utils/places.js';
 import { coords } from './utils/format.js';
 
 const Globe = lazy(() => import('./components/Globe.jsx'));
+const RoofDay = lazy(() => import('./components/RoofDay.jsx'));
 
 const DEFAULT_SETTINGS = {
   state: 'Telangana',
@@ -29,6 +32,8 @@ const recompute = (m, totalArea, settings) => ({
 });
 
 export default function App() {
+  const [started, setStarted] = useState(false); // false while the opening page is shown
+  const [in3d, setIn3d] = useState(false); // the measured roof as a model instead of on the map
   const [view, setView] = useState({ ...HOME, zoom: 19 }); // where the map is now
   const [goTo, setGoTo] = useState(null); // where the map has been told to go
   const [place, setPlace] = useState(HOME); // last named place
@@ -54,6 +59,7 @@ export default function App() {
 
   // Drops the current result, and any scan still on its way
   const clearResult = () => {
+    setIn3d(false);
     latestScan.current += 1;
     setScanning(false);
     setDrawnRing(null);
@@ -66,6 +72,7 @@ export default function App() {
   const scan = async ({ lat, lng, name, ring = null, reopened = false }) => {
     const id = (latestScan.current += 1);
     const used = settings;
+    setIn3d(false);
     setScanning(true);
     setError(null);
     setDrawing(false);
@@ -92,10 +99,12 @@ export default function App() {
   };
 
   const move = (to) => {
+    setStarted(true);
     setGlobe(false);
     setDrawing(false);
     setView(to);
     setGoTo({ ...to });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const find = async (query) => {
@@ -173,63 +182,93 @@ export default function App() {
     }
   };
 
+  const goHome = () => {
+    clearResult();
+    setGlobe(false);
+    setDrawing(false);
+    setStarted(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const shownRing = scanning ? drawnRing : ringOf(metrics);
 
   return (
     <>
       <div className="app">
-        <div className="tool">
-          <TopBar onFind={find} finding={finding} onOpenHistory={() => setDialog('history')} onOpenUpload={() => setDialog('upload')} />
-          <div className="stage">
-            {globe ? (
-              <Suspense fallback={<div className="globe" />}>
-                <Globe
-                  start={view}
-                  onOpen={(at) => { clearResult(); move({ ...at, zoom: 17 }); }}
-                  onClose={() => move({ ...view, zoom: Math.max(view.zoom, 5) })}
-                />
-              </Suspense>
-            ) : (
-              <MapView
-                start={view}
-                goTo={goTo}
-                roof={shownRing}
-                panelCount={scanning ? 0 : metrics?.estimated_panels || 0}
-                drawing={drawing}
+        <div className={started ? 'tool' : 'opening'}>
+          <TopBar onHome={goHome} onOpenHistory={() => setDialog('history')} onOpenUpload={() => setDialog('upload')}>
+            {started && <SearchForm onFind={find} finding={finding} label="Find" />}
+          </TopBar>
+          {!started && (
+            <Start onFind={find} finding={finding} error={error} onTry={tryRoof} onOpenMap={() => { setError(null); move({ ...HOME, zoom: 18 }); }} />
+          )}
+          {started && (
+            <>
+              <ResultSheet
+                metrics={metrics}
+                error={error}
                 scanning={scanning}
-                onMove={setView}
-                onZoomedOut={() => setGlobe(true)}
-                onDrawn={finishDrawing}
-                onCancelDraw={() => setDrawing(false)}
-                onEdit={edit}
-                onEditEnd={saveEdit}
+                drawing={drawing}
+                settings={settings}
+                onSettings={changeSettings}
+                onResetSettings={() => changeSettings(DEFAULT_SETTINGS)}
+                onTry={tryRoof}
+                onDismissError={() => setError(null)}
               />
-            )}
-            {!globe && !drawing && (
-              <>
-                <div className="map-tools">
-                  <button type="button" className="button" disabled={scanning} onClick={() => setGlobe(true)}>Globe</button>
-                </div>
-                <div className="map-actions">
-                  <button type="button" className="button button-primary" disabled={scanning} onClick={() => scan({ lat: view.lat, lng: view.lng, name: nameOf(view) })}>
-                    {scanning ? 'Measuring…' : 'Scan roof'}
-                  </button>
-                  <button type="button" className="button" disabled={scanning} onClick={() => { setError(null); setDrawing(true); }}>Draw roof</button>
-                </div>
-              </>
-            )}
-          </div>
-          <ResultSheet
-            metrics={metrics}
-            error={error}
-            scanning={scanning}
-            drawing={drawing}
-            settings={settings}
-            onSettings={changeSettings}
-            onResetSettings={() => changeSettings(DEFAULT_SETTINGS)}
-            onTry={tryRoof}
-            onDismissError={() => setError(null)}
-          />
+              <div className="stage">
+                {globe && (
+                  <Suspense fallback={<div className="globe" />}>
+                    <Globe
+                      start={view}
+                      onOpen={(at) => { clearResult(); move({ ...at, zoom: 17 }); }}
+                      onClose={() => move({ ...view, zoom: Math.max(view.zoom, 5) })}
+                    />
+                  </Suspense>
+                )}
+                {!globe && in3d && (
+                  <Suspense fallback={<div className="roof-day" />}>
+                    <RoofDay ring={shownRing} metrics={metrics} />
+                  </Suspense>
+                )}
+                {!globe && !in3d && (
+                  <MapView
+                    start={view}
+                    goTo={goTo}
+                    roof={shownRing}
+                    panelCount={scanning ? 0 : metrics?.estimated_panels || 0}
+                    drawing={drawing}
+                    scanning={scanning}
+                    onMove={setView}
+                    onZoomedOut={() => setGlobe(true)}
+                    onDrawn={finishDrawing}
+                    onCancelDraw={() => setDrawing(false)}
+                    onEdit={edit}
+                    onEditEnd={saveEdit}
+                  />
+                )}
+                {!globe && !drawing && (
+                  <div className="map-tools">
+                    {shownRing && !scanning ? (
+                      <div className="switch" role="group" aria-label="View">
+                        <button type="button" aria-pressed={!in3d} onClick={() => setIn3d(false)}>Satellite</button>
+                        <button type="button" aria-pressed={in3d} onClick={() => setIn3d(true)}>In the sun</button>
+                      </div>
+                    ) : (
+                      <button type="button" className="button" disabled={scanning} onClick={() => setGlobe(true)}>Globe</button>
+                    )}
+                  </div>
+                )}
+                {!globe && !drawing && !in3d && (
+                  <div className="map-actions">
+                    <button type="button" className="button button-primary" disabled={scanning} onClick={() => scan({ lat: view.lat, lng: view.lng, name: nameOf(view) })}>
+                      {scanning ? 'Measuring…' : 'Scan roof'}
+                    </button>
+                    <button type="button" className="button" disabled={scanning} onClick={() => { setError(null); setDrawing(true); }}>Draw roof</button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
         <Method metrics={metrics} />
         {dialog === 'history' && <HistoryDialog scans={scans} onOpen={openScan} onClose={() => setDialog(null)} />}

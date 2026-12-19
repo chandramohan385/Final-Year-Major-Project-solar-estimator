@@ -63,6 +63,7 @@ export default function MapView({
     mapRef.current = map;
     return () => {
       resize.disconnect();
+      map.off('moveend zoomend click'); // a move still in progress must not report back
       map.remove();
       mapRef.current = null;
       shownRing.current = null;

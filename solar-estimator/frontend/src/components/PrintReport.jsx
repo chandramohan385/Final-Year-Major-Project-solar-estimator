@@ -5,12 +5,13 @@ import { coords, number, price, years } from '../utils/format.js';
 
 /** Hidden on screen; this is the only thing that prints once a roof has been measured. */
 export default function PrintReport({ metrics: m, ring }) {
+  const where = coords(m.latitude, m.longitude);
   return (
     <article className="print-report">
       <h1>Rooftop solar estimate</h1>
       <p>
-        {m.address}<br />
-        {coords(m.latitude, m.longitude)}<br />
+        {m.address !== where && <>{m.address}<br /></>}
+        {where}<br />
         {new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' }).format(new Date())}
       </p>
       <div className="print-columns">

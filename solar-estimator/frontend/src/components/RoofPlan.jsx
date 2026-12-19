@@ -17,12 +17,12 @@ export default function RoofPlan({ ring, count }) {
   const path = (points) => `M${points.map((p) => p.join(' ')).join('L')}Z`;
   return (
     <svg className="plan" viewBox={`${x - pad} ${y - pad} ${w + pad * 2} ${h + pad * 4}`} role="img" aria-label="Roof outline with panels, drawn to scale">
-      <path d={path(pts)} fill="none" stroke="#16243A" strokeWidth={line * 2} />
+      <path d={path(pts)} fill="none" stroke="#2A1F4E" strokeWidth={line * 2} />
       {layoutPanels(ring, count).map((p, i) => (
-        <path key={i} d={path(p.map(xy))} fill="#1D4482" stroke="#fff" strokeWidth={line / 2} />
+        <path key={i} d={path(p.map(xy))} fill="#23408E" stroke="#fff" strokeWidth={line / 2} />
       ))}
-      <path d={`M${x} ${y + h + pad * 1.6}h${bar}`} stroke="#16243A" strokeWidth={line * 2} />
-      <text x={x} y={y + h + pad * 2.7} fontSize={pad * 0.9} fill="#16243A">{bar} m, north is up</text>
+      <path d={`M${x} ${y + h + pad * 1.6}h${bar}`} stroke="#2A1F4E" strokeWidth={line * 2} />
+      <text x={x} y={y + h + pad * 2.7} fontSize={pad * 0.9} fill="#2A1F4E">{bar} m, north is up</text>
     </svg>
   );
 }

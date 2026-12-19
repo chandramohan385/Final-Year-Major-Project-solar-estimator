@@ -1,17 +1,9 @@
 import React from 'react';
 import { number, years } from '../utils/format.js';
-import { computeMetrics } from '../utils/solar.js';
-
-const EXAMPLE = computeMetrics({
-  totalArea: 115.3,
-  lat: 17.3502,
-  lng: 78.2864,
-  ghi: 1957.3,
-  settings: { panelEfficiency: 0.2, performanceRatio: 0.75, electricityRate: 7.5, costPerKwp: 55000 }
-});
+import { EXAMPLE } from '../utils/example.js';
 
 export default function Method({ metrics }) {
-  const m = metrics || { ...EXAMPLE, solar_irradiance_kwh_m2: 1957.3, total_area_m2: 115.3 };
+  const m = metrics || EXAMPLE;
   return (
     <main id="method" className="method" tabIndex={-1}>
       <div className="method-intro">

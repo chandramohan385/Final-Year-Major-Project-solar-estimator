@@ -41,21 +41,19 @@ export const airRows = (m) => [
   ['Same as the yearly uptake of', `${number(m.trees_equivalent)} trees`]
 ];
 
-/** The panels' 25-year life as 25 cells: pale until the cost is recovered, solid after. */
-export function PaybackCells({ paybackYears }) {
+/** What you pay beside what it saves over 25 years, as two bars on one scale. */
+export function PayAndSave({ metrics: m }) {
+  const saved = m.net_cost * (1 + m.roi_percentage / 100);
+  const most = Math.max(saved, m.net_cost);
   return (
-    <figure className="payback">
-      <div className="payback-cells" aria-hidden="true">
-        {Array.from({ length: 25 }, (_, year) => {
-          const earning = Math.min(1, Math.max(0, year + 1 - paybackYears));
-          return <span key={year} style={{ '--earning': `${earning * 100}%` }} />;
-        })}
-      </div>
-      <figcaption>
-        {paybackYears < 25
-          ? 'Each cell is one year of the panels’ 25-year life. Blue means the cost is already paid back.'
-          : 'Each cell is one year of the panels’ 25-year life. They do not pay back their cost in that time.'}
-      </figcaption>
-    </figure>
+    <dl className="bars">
+      {[['You pay', m.net_cost, 'pay'], ['It saves in 25 years', saved, 'save']].map(([label, value, kind]) => (
+        <div key={kind}>
+          <dt>{label}</dt>
+          <dd>{money(value, m.currency_code)}</dd>
+          <span className={`bar bar-${kind}`} style={{ width: `${(value / most) * 100}%` }} aria-hidden="true" />
+        </div>
+      ))}
+    </dl>
   );
 }

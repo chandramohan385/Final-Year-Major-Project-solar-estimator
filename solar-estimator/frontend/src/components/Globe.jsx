@@ -50,7 +50,7 @@ export default function Globe({ start, onOpen, onClose }) {
     texture.colorSpace = THREE.SRGBColorSpace;
     const earth = new THREE.Mesh(new THREE.SphereGeometry(RADIUS, 64, 64), new THREE.MeshLambertMaterial({ map: texture }));
     globe.add(earth);
-    const pin = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf5b214 }));
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 16), new THREE.MeshBasicMaterial({ color: 0xff4f86 }));
     globe.add(pin);
 
     const place = ({ lat, lng }) => pin.position.copy(toPoint(lat, lng, RADIUS + 0.4));
