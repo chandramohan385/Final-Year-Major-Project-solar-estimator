@@ -72,7 +72,7 @@ review2_slides = [
         "type": "bullets",
         "title": "Methodology: 3. Model & System Development",
         "bullets": [
-            ("Dual-Engine Architecture:", "Implements a hybrid computer vision framework combining Seeded GrabCut energy minimization with a Lightweight PyTorch U-Net model."),
+            ("Roof Segmentation Engine:", "Uses Seeded GrabCut energy minimization to outline the roof. A small PyTorch U-Net is defined for future work but is not yet trained or used."),
             ("Reticle-Seeded Focus:", "Enforces the reticle center (256, 256) as a guaranteed foreground seed (GC_FGD), preventing segmentation leakage onto adjacent properties."),
             ("FastAPI Asynchronous Backend:", "High-throughput asynchronous Python REST microservice containerized with Docker, managing ML inference and caching."),
             ("Client-Side CAD Studio:", "Custom Leaflet vector polygon engine enabling real-time corner vertex editing, facet deletion, manual tracing, and polygon splitting."),
@@ -109,7 +109,7 @@ review2_slides = [
         "title": "2. Framework & Tools: Software Technology Stack",
         "bullets": [
             ("Python 3.11 & FastAPI:", "Asynchronous microservice backend providing high-concurrency REST endpoints (/predict, /estimate, /reports) with automatic OpenAPI docs."),
-            ("PyTorch & OpenCV (cv2):", "Deep learning segmentation framework and computer vision library for GrabCut, morphological kernels, and contour approximation."),
+            ("PyTorch & OpenCV (cv2):", "OpenCV handles GrabCut, morphological kernels, and contour approximation. PyTorch defines a U-Net prototype planned for a later stage."),
             ("Shapely & NumPy:", "Vector geometric planar modeling, polygon intersection, coordinate rotation, and high-performance tensor array manipulation."),
             ("React 18 & Vite:", "Modern, blazing-fast single-page application framework delivering responsive HUD controls, command palettes, and real-time state sync."),
             ("Tailwind CSS & Glassmorphism:", "Custom tactical HUD theme utilizing dark slate backgrounds, cyber-amber accents, and crisp translucent frosted-glass styling.")
@@ -151,10 +151,10 @@ review2_slides = [
                 "fit": "Core automated CV rooftop extractor triggered by Scan Roof command"
             },
             {
-                "algo": "Lightweight PyTorch U-Net",
+                "algo": "PyTorch U-Net (planned)",
                 "function": "Encoder-decoder CNN with skip connections for semantic building mask",
-                "why": "High mIoU (88.4%) on aerial datasets; preserves sharp spatial edge boundaries",
-                "fit": "Neural building footprint feature extractor for complex urban zones"
+                "why": "Skip connections help keep sharp building edges; no accuracy measured yet",
+                "fit": "Planned upgrade for dense urban areas; not trained or used yet"
             },
             {
                 "algo": "Douglas-Peucker Simplification",
@@ -191,13 +191,13 @@ review2_slides = [
     # SLIDE 14: ALGORITHM 2 - UNET
     {
         "type": "bullets",
-        "title": "Algorithm 2: Lightweight PyTorch U-Net Model",
+        "title": "Algorithm 2: Lightweight PyTorch U-Net (Planned)",
         "bullets": [
-            ("What the Algorithm Does:", "Processes 3-channel satellite imagery through contracting convolutional encoders, bottleneck feature maps, and expanding decoders with skip connections."),
+            ("What the Algorithm Does:", "Would process 3-channel satellite imagery through contracting convolutional encoders, bottleneck feature maps, and expanding decoders with skip connections."),
             ("Why It Was Selected:", "Skip connections fuse high-resolution spatial feature maps directly with deep semantic layers, preserving precise building boundaries and eliminating blur."),
-            ("Trained on Benchmark Datasets:", "Modeled after the Massachusetts Buildings and Inria Aerial Image datasets, achieving an 88.4% Intersection-over-Union (IoU) on residential structures."),
-            ("How It Fits in the System:", "Operates within `backend/app/ml/unet_model.py` as an advanced deep learning backbone option for dense urban building footprint segmentation."),
-            ("Lightweight Design:", "Downscaled channel dimensions allow CPU inference in under 85ms without requiring expensive cloud GPU infrastructure.")
+            ("Current Status:", "The network is defined but not trained, so no accuracy is reported. Massachusetts Buildings and Inria Aerial Image are the candidate training datasets."),
+            ("How It Will Fit in the System:", "Defined in `backend/app/ml/unet_model.py`. Once trained and tested, it could replace or support GrabCut in dense urban areas."),
+            ("Lightweight Design:", "Reduced channel dimensions are intended to allow CPU inference without expensive cloud GPU infrastructure.")
         ]
     },
     # SLIDE 15: ALGORITHM 3 - DOUGLAS-PEUCKER
@@ -254,7 +254,7 @@ review2_slides = [
         "title": "4. Block Diagram: Major Functional Modules",
         "modules": [
             ("1. Geospatial Ingestion Module", "• High-Res Esri Satellite WMTS\n• OSM Nominatim Geocoder\n• Reticle Coordinate Tracker"),
-            ("2. Computer Vision Engine", "• Target-Seeded GrabCut\n• Lightweight PyTorch U-Net\n• Douglas-Peucker Simplifier"),
+            ("2. Computer Vision Engine", "• Target-Seeded GrabCut\n• PyTorch U-Net (planned)\n• Douglas-Peucker Simplifier"),
             ("3. Vector CAD Studio", "• Interactive Leaflet Canvas\n• Multi-Facet Polygon Tracing\n• Vertex Snapping & Editing"),
             ("4. Solar Physics & Math Engine", "• Geodesic Metric Shoelace Area\n• NASA POWER GHI Modeling\n• Panel Packing & Sizing (kWp)"),
             ("5. Financial & Decarbonization Module", "• CEA v20 State Grid Factor\n• PM Surya Ghar Subsidies\n• 25-Year Net ROI & Payback")
@@ -267,7 +267,7 @@ review2_slides = [
         "layers": [
             ("Client Presentation Layer", "React 18 SPA • Tailwind CSS • Tactical HUD • Leaflet Vector Map • Dynamic Reticle"),
             ("API Gateway & Services Layer", "FastAPI Asynchronous Gateway • CORS Middleware • Pydantic Schema Validation • SQLite Cache"),
-            ("Core Processing Engine", "Seeded GrabCut • PyTorch U-Net • Shapely Planar Geometry • Ellipsoidal Metric Projector"),
+            ("Core Processing Engine", "Seeded GrabCut • Shapely Planar Geometry • Ellipsoidal Metric Projector"),
             ("External Cloud Data Services", "Esri World Imagery WMTS • NASA POWER Solar Climatology • OSM Nominatim • Supabase")
         ]
     },
@@ -278,7 +278,7 @@ review2_slides = [
         "steps": [
             ("Input", "User inputs city/address or pans crosshair reticle over target building on Esri map"),
             ("Tile Fetch", "Backend fetches sub-meter 512×512 satellite tile corresponding to bounding coordinates"),
-            ("Segmentation", "Seeded GrabCut / U-Net extracts rooftop boundary; Douglas-Peucker vectorizes contour"),
+            ("Segmentation", "Seeded GrabCut extracts rooftop boundary; Douglas-Peucker vectorizes contour"),
             ("CAD Overlay", "Polygon renders on map HUD; user can fine-tune vertices or manually trace custom roof"),
             ("Solar Physics", "Calculates usable area (m²), 400W panel count, peak kWp, and NASA solar yield (kWh)"),
             ("Output Audit", "Displays financial savings, PM Surya Ghar subsidy, payback period, and CO2 offset report")
@@ -352,7 +352,7 @@ review2_slides = [
             ("Stage 2 Milestone Achievement:", "Core architectural development, computer vision segmentation, geospatial math engine, and interactive CAD studio successfully completed."),
             ("Experimental Validation:", "System thoroughly benchmarked across diverse testbeds: dense rural village clusters, suburban homes, and high-rise commercial structures."),
             ("Stage 3 Priority 1 (3D Shadow Ray-Tracing):", "Incorporate solar azimuth and elevation solar ray-tracing to compute dynamic hourly shadow occlusions from adjacent tall obstacles."),
-            ("Stage 3 Priority 2 (Deep Learning Fine-Tuning):", "Fine-tune transformer segmentation models on specialized Indian high-resolution drone datasets for multi-spectral roof classification."),
+            ("Stage 3 Priority 2 (Deep Learning Fine-Tuning):", "Train the U-Net, then compare it with transformer segmentation models, on specialized Indian high-resolution drone datasets for multi-spectral roof classification."),
             ("Stage 3 Priority 3 (Formal PDF Audit Export):", "Implement an automated branded PDF bankable feasibility report generation engine for consumer and installer financing applications.")
         ]
     },
