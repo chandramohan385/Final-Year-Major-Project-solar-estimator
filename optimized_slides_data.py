@@ -96,25 +96,25 @@ optimized_slides = [
         "rows": [
             {
                 "sno": "1",
-                "title": "Zhang et al. (2024)\nIEEE TGRS",
-                "dataset": "AIRS & WHU Aerial Datasets",
-                "method": "Multi-scale U-Net + Attention Gate",
-                "strength": "Accurate edge extraction on isolated suburban residential roofs",
-                "weakness": "Fails on irregular multi-tier rooftops; lacks economic irradiance modeling",
-                "metrics": "IoU: 88.4%\nPrecision: 91.2%",
-                "year": "2024",
+                "title": "Sullivan & Witayangkurn (2025)\nIEEE Access",
+                "dataset": "Google satellite images of Thailand (10 cm/px)",
+                "method": "U-Net with EfficientNetB7 backbone; Douglas-Peucker polygon smoothing",
+                "strength": "Outputs GIS shapes with panel area and estimated power",
+                "weakness": "Detects installed panels, not empty roofs; confused by awnings and shadows",
+                "metrics": "IoU: 0.7879\nDice: 0.8808",
+                "year": "2025",
                 "link": "IEEE"
             },
             {
                 "sno": "2",
-                "title": "Assouline et al. (2023)\nApplied Energy",
-                "dataset": "Swisstopo 0.25m Orthophotos",
-                "method": "Random Forest + Digital Surface Model (DSM)",
-                "strength": "Large-scale urban estimation with shadow cast integration",
-                "weakness": "Requires expensive 3D airborne LiDAR unavailable in developing nations",
-                "metrics": "R²: 0.89\nRMSE: 8.4%",
-                "year": "2023",
-                "link": "Elsevier"
+                "title": "Nasrallah et al. (2022)\nIEEE JSTARS",
+                "dataset": "GeoEye-1 satellite (50 cm/px); 1,352 tiles from Tyre, Lebanon",
+                "method": "U-Net with EfficientNetB3 encoder; panel placement algorithm",
+                "strength": "Goes from building outlines to a national solar map",
+                "weakness": "Assumes flat, unshaded roofs; ignores rooftop obstacles",
+                "metrics": "F-score: 84.3% (validation)",
+                "year": "2022",
+                "link": "IEEE"
             }
         ]
     },
@@ -125,25 +125,25 @@ optimized_slides = [
         "rows": [
             {
                 "sno": "3",
-                "title": "Sharma & Banerjee (2024)\nRenew. Energy Rev.",
-                "dataset": "Indian DISCOM Smart Meter Data",
-                "method": "SAM (Segment Anything) + CEA Factor",
-                "strength": "Evaluates Indian feed-in tariffs and PM Surya Ghar financial viability",
-                "weakness": "Lacks sub-meter interactive CAD editing; high cloud GPU latency",
-                "metrics": "MAPE: 6.2%\nPayback: 4.8 yrs",
-                "year": "2024",
-                "link": "Elsevier"
+                "title": "Lin et al. (2019)\nIEEE Access",
+                "dataset": "WHU aerial dataset (0.3 m/px); 8,189 tiles",
+                "method": "ESFNet: separable factorized residual blocks and dilated convolutions",
+                "strength": "Fast, with far fewer parameters than ERFNet",
+                "weakness": "Building outlines only; no solar estimate",
+                "metrics": "IoU: 85.34%\nSpeed: 100 FPS (Tesla V100)",
+                "year": "2019",
+                "link": "IEEE"
             },
             {
                 "sno": "4",
-                "title": "Chen & Miller (2025)\nRemote Sensing Env.",
-                "dataset": "Sentinel-2 & WorldView-3",
-                "method": "Swin-Transformer Feature Pyramid",
-                "strength": "Multi-spectral resolution analysis across diverse urban morphologies",
-                "weakness": "Computationally prohibitive for client-side web deployment",
-                "metrics": "mIoU: 89.1%\nF1: 90.3%",
-                "year": "2025",
-                "link": "arXiv"
+                "title": "Wang et al. (2020)\nIEEE Access",
+                "dataset": "Massachusetts Buildings (1 m/px) and WHU aerial (0.3 m/px)",
+                "method": "ENRU-Net: ResNet-50 encoder-decoder with a non-local block",
+                "strength": "Beats FCN-8s, U-Net, SegNet and Deeplab v3 in the authors’ tests",
+                "weakness": "Uses RGB images only; no solar estimate",
+                "metrics": "WHU IoU: 85.86%\nWHU F1: 92.39%",
+                "year": "2020",
+                "link": "IEEE"
             }
         ]
     },
@@ -154,14 +154,14 @@ optimized_slides = [
         "rows": [
             {
                 "sno": "5",
-                "title": "Kumar & Rao (2024)\nSolar Energy",
-                "dataset": "ISRO Cartosat-2 & Drone Imagery",
-                "method": "Mask R-CNN + Solar Radiation Model",
-                "strength": "High accuracy on planned urban rooftops in South Indian metros",
-                "weakness": "Over-segments dense rural settlements; cannot exclude vertical facades",
-                "metrics": "Precision: 87.6%\nRecall: 85.2%",
-                "year": "2024",
-                "link": "Elsevier"
+                "title": "Elsaraiti & Merabet (2022)\nIEEE Access",
+                "dataset": "Solar output from Halifax, Canada (2017, every 30 minutes)",
+                "method": "LSTM compared with a multilayer perceptron",
+                "strength": "Handles time-series data for short-term forecasts",
+                "weakness": "One site; only the last 20 values used for testing",
+                "metrics": "LSTM better on MAE, MAPE, RMSE and R²",
+                "year": "2022",
+                "link": "IEEE"
             },
             {
                 "sno": "6",
@@ -170,7 +170,7 @@ optimized_slides = [
                 "method": "Target GrabCut + Vector CAD + NASA Climatology",
                 "strength": "Zero licensing cost; client-side vector CAD; verified CEA & NASA models",
                 "weakness": "Manual ray-tracing required for complex micro-shading obstacles",
-                "metrics": "Error: <2.8%\nLatency: <200ms",
+                "metrics": "Outline accuracy not measured yet",
                 "year": "2026",
                 "link": "VJIT"
             }
@@ -181,50 +181,50 @@ optimized_slides = [
         "type": "base_paper",
         "title": "Literature Survey: Base Paper 1",
         "paper_num": "1",
-        "paper_title": "Deep Learning for Rooftop Solar Potential Estimation Using High-Resolution Satellite Imagery",
-        "authors": "J. Zhang, S. Wang, and X. Li",
-        "published": "IEEE Transactions on Geoscience and Remote Sensing, Vol. 62, 2024",
-        "desc": "This seminal paper proposed an attention-guided U-Net architecture for extracting residential rooftop geometries from high-resolution satellite orthophotos. The authors demonstrated that integrating multi-scale spatial attention mechanisms improves boundary precision on isolated suburban roofs, achieving an 88.4% IoU. However, the model degraded significantly on dense, interconnected building clusters and omitted physical PV panel layout and financial payback modeling."
+        "paper_title": "Automatic Estimation of Solar Rooftops and Power Generation From Publicly Available Satellite Imagery Through Georeferencing and Large-Scale Support",
+        "authors": "J. Sullivan and A. Witayangkurn",
+        "published": "IEEE Access, Vol. 13, pp. 20740–20749, 2025",
+        "desc": "This paper detects solar panels already installed on rooftops in Google satellite images of Thailand. A modified U-Net marks the panels, and the results become map shapes with an area and an estimated power output. The best model reached an IoU of 0.7879 and a Dice score of 0.8808. Striped awnings, shadows and low-resolution images caused errors. Our project differs by measuring the roof itself, before any panels exist."
     },
     # SLIDE 12: BASE PAPER 2
     {
         "type": "base_paper",
         "title": "Literature Survey: Base Paper 2",
         "paper_num": "2",
-        "paper_title": "Automated Large-Scale Assessment of Urban Rooftop Solar Photovoltaic Potential Using Aerial Orthophotos",
-        "authors": "D. Assouline, N. Mohajeri, and J.-L. Scartezzini",
-        "published": "Applied Energy, Elsevier, Vol. 331, 2023",
-        "desc": "This study established a machine-learning methodology combining Random Forest classifiers with high-precision Digital Surface Models (DSM) to compute solar radiation on building envelopes across Switzerland. While achieving high statistical accuracy (R² = 0.89), the architecture relies on airborne 3D LiDAR point clouds (>15 pts/m²), rendering it impractical for developing regions like India where high-density LiDAR is non-existent."
+        "paper_title": "Lebanon Solar Rooftop Potential Assessment Using Buildings Segmentation From Aerial Images",
+        "authors": "H. Nasrallah, A. E. Samhat, Y. Shi, X. X. Zhu, G. Faour, and A. J. Ghandour",
+        "published": "IEEE JSTARS, Vol. 15, pp. 4909–4918, 2022",
+        "desc": "This paper maps the rooftop solar potential of Lebanon. It outlines buildings with a U-Net, fits panels onto each roof and calculates yearly energy. The segmentation model reached an F-score of 84.3% on validation data, and the total potential is about 28.1 TWh per year if half of the roof area is used. The authors note that roofs are treated as flat and shadows are ignored. Our project looks at single roofs and lets the user correct the outline."
     },
     # SLIDE 13: BASE PAPER 3
     {
         "type": "base_paper",
         "title": "Literature Survey: Base Paper 3",
         "paper_num": "3",
-        "paper_title": "Techno-Economic and Decarbonization Modeling of Decentralized Rooftop PV in Developing Nations",
-        "authors": "A. Sharma and R. Banerjee",
-        "published": "Renewable and Sustainable Energy Reviews, Elsevier, Vol. 192, 2024",
-        "desc": "Focusing on decentralized solar adoption in India, this paper analyzed rooftop photovoltaic economics under state-level feed-in tariffs and PM Surya Ghar subsidies. The authors demonstrated that applying regional grid emission baselines (0.72–0.94 kg CO₂/kWh) yields substantially more accurate carbon abatement metrics than national averages, though the study lacked a computer-vision CAD interface for geometric roof verification."
+        "paper_title": "ESFNet: Efficient Network for Building Extraction From High-Resolution Aerial Images",
+        "authors": "J. Lin, W. Jing, H. Song, and G. Chen",
+        "published": "IEEE Access, Vol. 7, pp. 54285–54294, 2019",
+        "desc": "This paper proposes ESFNet, a small network that extracts building outlines quickly. It uses separable factorized residual blocks and dilated convolutions to reduce computation. On the WHU building dataset it reached 85.34% IoU at about 100 frames per second on a Tesla V100, with far fewer parameters than ERFNet. It does not estimate solar energy. It is a candidate for our project if GrabCut is later replaced with a trained model."
     },
     # SLIDE 14: BASE PAPER 4
     {
         "type": "base_paper",
         "title": "Literature Survey: Base Paper 4",
         "paper_num": "4",
-        "paper_title": "Evaluating Machine Learning Models for Rooftop Detection from Multi-Resolution Satellite Data",
-        "authors": "L. Chen and R. Miller",
-        "published": "Remote Sensing of Environment, arXiv:2501.08412, 2025",
-        "desc": "The authors conducted an extensive empirical benchmark of modern vision backbones (Swin-Transformer, SegNet, YOLOv8-seg, Mask R-CNN) across varying satellite resolutions (0.3m to 2.0m GSD). The findings proved that while Swin-Transformers achieve superior F1-scores (90.3%), inference latency exceeds 2.5 seconds per tile, emphasizing the necessity of lightweight, client-side vector engines for responsive public web deployment."
+        "paper_title": "Automatic Building Extraction From High-Resolution Aerial Imagery via Fully Convolutional Encoder-Decoder Network With Non-Local Block",
+        "authors": "S. Wang, X. Hou, and X. Zhao",
+        "published": "IEEE Access, Vol. 8, pp. 7313–7322, 2020",
+        "desc": "This paper proposes ENRU-Net, which joins an encoder-decoder with a non-local attention block so that the model uses context from the whole image. It reached 85.86% IoU on the WHU dataset and 73.02% IoU on the Massachusetts dataset, ahead of FCN-8s, U-Net, SegNet and Deeplab v3 in the authors’ tests. It uses RGB images only and does not estimate solar energy."
     },
     # SLIDE 15: BASE PAPER 5
     {
         "type": "base_paper",
         "title": "Literature Survey: Base Paper 5",
         "paper_num": "5",
-        "paper_title": "Mask R-CNN for Rooftop Solar Panel Suitability and Shading Analysis",
-        "authors": "V. Kumar and P. K. Rao",
-        "published": "Solar Energy, Elsevier, Vol. 270, 2024",
-        "desc": "Investigating rooftop solar suitability across urban Indian environments, this paper trained Mask R-CNN models on Cartosat-2 aerial imagery to classify roof planes and identify superstructure shading. The authors identified that off-nadir camera angles cause significant facade projection errors (12–25% area inflation), reinforcing the critical need for interactive human-in-the-loop CAD editing tools."
+        "paper_title": "Solar Power Forecasting Using Deep Learning Techniques",
+        "authors": "M. Elsaraiti and A. Merabet",
+        "published": "IEEE Access, Vol. 10, pp. 31692–31698, 2022",
+        "desc": "This paper forecasts the power output of a solar installation at 30-minute intervals. An LSTM network was compared with a multilayer perceptron using one year of data from Halifax, Canada. The LSTM gave better results on MAE, MAPE, RMSE and R² for both the winter and summer test days. Our project estimates average yearly energy instead, so this paper supports future work on forecasting."
     },
     # SLIDE 16: LITERATURE GAP ANALYSIS
     {
@@ -386,11 +386,11 @@ optimized_slides = [
         "type": "bullets",
         "title": "Academic References & Bibliography",
         "bullets": [
-            ("Base Paper 1 (IEEE TGRS 2024):", "Zhang, J., et al. 'Deep Learning for Rooftop Solar Potential Estimation Using High-Resolution Satellite Imagery.' IEEE TGRS, 62, 1-14."),
-            ("Base Paper 2 (Applied Energy 2023):", "Assouline, D., et al. 'Automated Large-Scale Assessment of Urban Rooftop Solar Photovoltaic Potential Using Aerial Orthophotos.' Appl. Energy, 331, 119852."),
-            ("Base Paper 3 (Renew. Energy Rev. 2024):", "Sharma, A., & Banerjee, R. 'Techno-Economic and Decarbonization Modeling of Decentralized Rooftop PV in Developing Nations.' RSER, 192, 114320."),
-            ("Base Paper 4 (RSE arXiv 2025):", "Chen, L., & Miller, R. 'Evaluating Machine Learning Models for Rooftop Detection from Multi-Resolution Satellite Data.' RSE, arXiv:2501.08412."),
-            ("Base Paper 5 (Solar Energy 2024):", "Kumar, V., & Rao, P. K. 'Mask R-CNN for Rooftop Solar Panel Suitability and Shading Analysis.' Solar Energy, 270, 112450."),
+            ("Base Paper 1:", "J. Sullivan and A. Witayangkurn, “Automatic Estimation of Solar Rooftops and Power Generation From Publicly Available Satellite Imagery Through Georeferencing and Large-Scale Support,” IEEE Access, vol. 13, pp. 20740–20749, 2025, doi: 10.1109/ACCESS.2025.3535817."),
+            ("Base Paper 2:", "H. Nasrallah, A. E. Samhat, Y. Shi, X. X. Zhu, G. Faour, and A. J. Ghandour, “Lebanon Solar Rooftop Potential Assessment Using Buildings Segmentation From Aerial Images,” IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens., vol. 15, pp. 4909–4918, 2022, doi: 10.1109/JSTARS.2022.3181446."),
+            ("Base Paper 3:", "J. Lin, W. Jing, H. Song, and G. Chen, “ESFNet: Efficient Network for Building Extraction From High-Resolution Aerial Images,” IEEE Access, vol. 7, pp. 54285–54294, 2019, doi: 10.1109/ACCESS.2019.2912822."),
+            ("Base Paper 4:", "S. Wang, X. Hou, and X. Zhao, “Automatic Building Extraction From High-Resolution Aerial Imagery via Fully Convolutional Encoder-Decoder Network With Non-Local Block,” IEEE Access, vol. 8, pp. 7313–7322, 2020, doi: 10.1109/ACCESS.2020.2964043."),
+            ("Base Paper 5:", "M. Elsaraiti and A. Merabet, “Solar Power Forecasting Using Deep Learning Techniques,” IEEE Access, vol. 10, pp. 31692–31698, 2022, doi: 10.1109/ACCESS.2022.3160484."),
             ("Statutory Standards & Grid Baselines:", "Central Electricity Authority (CEA). 'CO2 Baseline Database for the Indian Power Sector, v19-20', Ministry of Power; IEC 61724 PV Standards.")
         ]
     },
