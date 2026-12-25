@@ -1,7 +1,7 @@
 # High-Resolution Solar Rooftop Energy Potential Estimator
 ### Measure a roof from satellite images and see what solar could earn on it
 
-An end-to-end full-stack geospatial platform that segments rooftops from satellite and aerial imagery using deep learning, calculates physical usable surface areas, and computes annual solar generation potential ($kWh$), payback periods, financial ROI, and carbon offset metrics.
+An end-to-end full-stack geospatial platform that outlines rooftops on satellite imagery using classical computer vision (OpenCV GrabCut), calculates physical usable surface areas, and computes annual solar generation potential ($kWh$), payback periods, financial ROI, and carbon offset metrics.
 
 ---
 
@@ -16,7 +16,7 @@ solar-estimator/
 │   │   ├── api/                 # Endpoints (/predict, /estimate, /segment-image, /reports)
 │   │   ├── core/                # Config, Supabase client & SQLite persistent cache
 │   │   ├── services/            # Esri imagery download & Geospatial Math Engine
-│   │   └── ml/                  # PyTorch U-Net segmentation pipeline
+│   │   └── ml/                  # OpenCV GrabCut roof segmentation (+ unused, untrained U-Net)
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── frontend/
@@ -32,7 +32,7 @@ solar-estimator/
 
 ### Backend
 - **Framework**: Python 3.11, [FastAPI](https://fastapi.tiangolo.com/), Uvicorn
-- **ML & Computer Vision**: PyTorch U-Net architecture (`backend/app/ml/segmentation.py` & `backend/app/ml/unet_model.py`) pre-trained on the Massachusetts Buildings Dataset / Inria Aerial Image Dataset standards.
+- **Computer Vision**: OpenCV GrabCut, seeded at the map target, with contrast and greenness checks that reject water, trees and blank tiles (`backend/app/ml/segmentation.py`). Uploaded photos use an Otsu brightness threshold. `unet_model.py` defines a small PyTorch U-Net for future work; it is not trained and does not affect any result.
 - **Geospatial Math**: [Shapely](https://shapely.readthedocs.io/) geometry manipulation, Web Mercator pixel resolution projection, NASA/NREL solar irradiance modeling.
 - **Data Persistence**: [Supabase](https://supabase.com/) client with built-in persistent SQLite cache fallback for instant offline/local execution.
 
